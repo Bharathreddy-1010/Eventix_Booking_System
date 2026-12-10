@@ -1,0 +1,267 @@
+import {
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+} from '../utils/errors.js';
+
+const VALID_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
+
+function parsePositiveId(rawId) {
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new BadRequestError('Invalid event ID');
+  }
+  return id;
+}
+
+function normalizeCategory(category) {
+  const normalized = typeof category === 'string' ? category.trim().toLowerCase() : '';
+  if (!VALID_CATEGORIES.includes(normalized)) {
+    throw new BadRequestError(
+      `Category must be one of: ${VALID_CATEGORIES.join(', ')}`
+    );
+  }
+  return normalized;
+}
+
+function parseIsoDate(rawDate, fieldName = 'event_date') {
+  if (typeof rawDate !== 'string' || !rawDate.trim()) {
+    throw new BadRequestError(`${fieldName} is required`);
+  }
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new BadRequestError(`${fieldName} must be a valid ISO date/time`);
+  }
+  return parsed.toISOString();
+}
+
+function parsePriceCents(rawPrice) {
+  const num = Number(rawPrice);
+  if (!Number.isFinite(num) || num < 0) {
+    throw new BadRequestError('ticket_price must be a non-negative number');
+  }
+  return Math.round(num * 100);
+}
+
+function parseWholeSeats(rawSeats, { min = 0, fieldName = 'seats_available' } = {}) {
+  const num = Number(rawSeats);
+  if (!Number.isInteger(num) || num < min) {
+    throw new BadRequestError(`${fieldName} must be a whole number of at least ${min}`);
+  }
+  return num;
+}
+
+export function createEventService({ eventRepository }) {
+  return {
+    listUpcoming() {
+      return eventRepository.findUpcoming(new Date().toISOString());
+    },
+
+    listAllAdmin() {
+      return eventRepository.findAll();
+    },
+
+    getById(rawId) {
+      const id = parsePositiveId(rawId);
+      const event = eventRepository.findById(id);
+      if (!event) {
+        throw new NotFoundError('Event not found');
+      }
+      return event;
+    },
+
+    search(query = {}) {
+      const name = typeof (query.name || query.q) === 'string' ? (query.name || query.q).trim() : '';
+      const venue = typeof query.venue === 'string' ? query.venue.trim() : '';
+      const category =
+        typeof query.category === 'string' && query.category.trim() && query.category !== 'all'
+          ? normalizeCategory(query.category)
+          : '';
+
+      const dateFrom = query.date_from ? parseIsoDate(query.date_from, 'date_from') : undefined;
+      const dateTo = query.date_to ? parseIsoDate(query.date_to, 'date_to') : undefined;
+
+      let minPriceCents;
+      if (query.min_price !== undefined && query.min_price !== '') {
+        minPriceCents = parsePriceCents(query.min_price);
+      }
+
+      let maxPriceCents;
+      if (query.max_price !== undefined && query.max_price !== '') {
+        maxPriceCents = parsePriceCents(query.max_price);
+      }
+
+      return eventRepository.search({
+        nowIso: new Date().toISOString(),
+        name,
+        venue,
+        category,
+        dateFrom,
+        dateTo,
+        minPriceCents,
+        maxPriceCents,
+      });
+    },
+
+    create(payload = {}) {
+      const eventCode =
+        typeof payload.event_code === 'string' ? payload.event_code.trim().toUpperCase() : '';
+      const name = typeof payload.name === 'string' ? payload.name.trim() : '';
+      const description =
+        typeof payload.description === 'string' ? payload.description.trim() : '';
+      const venue = typeof payload.venue === 'string' ? payload.venue.trim() : '';
+      const imageUrl = typeof payload.image_url === 'string' ? payload.image_url.trim() : '';
+
+      if (!eventCode) {
+        throw new BadRequestError('event_code is required');
+      }
+      if (!name) {
+        throw new BadRequestError('name is required');
+      }
+      if (!venue) {
+        throw new BadRequestError('venue is required');
+      }
+
+      const category = normalizeCategory(payload.category);
+      const eventDate = parseIsoDate(payload.event_date, 'event_date');
+      const ticketPriceCents = parsePriceCents(payload.ticket_price);
+      const seatsAvailable = parseWholeSeats(payload.seats_available, {
+        min: 0,
+        fieldName: 'seats_available',
+      });
+      const totalSeats =
+        payload.total_seats !== undefined
+          ? parseWholeSeats(payload.total_seats, { min: seatsAvailable, fieldName: 'total_seats' })
+          : seatsAvailable;
+
+      const duplicate = eventRepository.findByCode(eventCode);
+      if (duplicate) {
+        throw new ConflictError(`An event with event code "${eventCode}" already exists`);
+      }
+
+      return eventRepository.create({
+        eventCode,
+        name,
+        description,
+        venue,
+        category,
+        eventDate,
+        ticketPriceCents,
+        seatsAvailable,
+        totalSeats,
+        imageUrl,
+      });
+    },
+
+    update(rawId, payload = {}) {
+      const id = parsePositiveId(rawId);
+      const existing = eventRepository.findById(id);
+      if (!existing) {
+        throw new NotFoundError('Event not found');
+      }
+
+      const eventCode =
+        payload.event_code !== undefined
+          ? String(payload.event_code).trim().toUpperCase()
+          : existing.event_code;
+      if (!eventCode) {
+        throw new BadRequestError('event_code cannot be empty');
+      }
+
+      if (eventCode.toLowerCase() !== existing.event_code.toLowerCase()) {
+        const collision = eventRepository.findByCode(eventCode);
+        if (collision && collision.id !== id) {
+          throw new ConflictError(`An event with event code "${eventCode}" already exists`);
+        }
+      }
+
+      const name =
+        payload.name !== undefined ? String(payload.name).trim() : existing.name;
+      if (!name) {
+        throw new BadRequestError('name cannot be empty');
+      }
+
+      const venue =
+        payload.venue !== undefined ? String(payload.venue).trim() : existing.venue;
+      if (!venue) {
+        throw new BadRequestError('venue cannot be empty');
+      }
+
+      const description =
+        payload.description !== undefined
+          ? String(payload.description).trim()
+          : existing.description;
+      const imageUrl =
+        payload.image_url !== undefined
+          ? String(payload.image_url).trim()
+          : existing.image_url;
+      const category =
+        payload.category !== undefined
+          ? normalizeCategory(payload.category)
+          : existing.category;
+      const eventDate =
+        payload.event_date !== undefined
+          ? parseIsoDate(payload.event_date, 'event_date')
+          : existing.event_date;
+      const ticketPriceCents =
+        payload.ticket_price !== undefined
+          ? parsePriceCents(payload.ticket_price)
+          : existing.ticket_price_cents;
+      const seatsAvailable =
+        payload.seats_available !== undefined
+          ? parseWholeSeats(payload.seats_available, {
+              min: 0,
+              fieldName: 'seats_available',
+            })
+          : existing.seats_available;
+      const totalSeats =
+        payload.total_seats !== undefined
+          ? parseWholeSeats(payload.total_seats, {
+              min: seatsAvailable,
+              fieldName: 'total_seats',
+            })
+          : Math.max(existing.total_seats, seatsAvailable);
+
+      return eventRepository.update(id, {
+        eventCode,
+        name,
+        description,
+        venue,
+        category,
+        eventDate,
+        ticketPriceCents,
+        seatsAvailable,
+        totalSeats,
+        imageUrl,
+      });
+    },
+
+    addSeats(rawId, payload = {}) {
+      const id = parsePositiveId(rawId);
+      const existing = eventRepository.findById(id);
+      if (!existing) {
+        throw new NotFoundError('Event not found');
+      }
+
+      const seats = parseWholeSeats(payload.seats, { min: 1, fieldName: 'seats' });
+      return eventRepository.addSeats(id, seats);
+    },
+
+    delete(rawId) {
+      const id = parsePositiveId(rawId);
+      const existing = eventRepository.findById(id);
+      if (!existing) {
+        throw new NotFoundError('Event not found');
+      }
+
+      if (eventRepository.hasBookings(id)) {
+        throw new ConflictError(
+          'Cannot delete an event that has existing bookings; cancel or archive instead'
+        );
+      }
+
+      eventRepository.delete(id);
+      return { deleted: true, id };
+    },
+  };
+}
