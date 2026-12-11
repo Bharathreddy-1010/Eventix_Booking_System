@@ -61,11 +61,14 @@ export function MyBookingsPage() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <section className="mx-auto max-w-5xl px-4 py-8 pb-16 sm:px-6 sm:py-12">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
         <div>
-          <h1 className="text-[40px] font-bold uppercase tracking-tight">My Bookings</h1>
-          <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
+            Ticket Ledger
+          </p>
+          <h1 className="mt-1 text-[38px] font-medium tracking-tight">My Bookings</h1>
+          <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
             Confirmed tickets and cancellation history.
           </p>
         </div>
@@ -78,7 +81,7 @@ export function MyBookingsPage() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-6 rounded-[4px] border border-[var(--color-success-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-success-ink)]"
+          className="mb-6 rounded-[8px] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-4 py-3 text-[15px] font-medium text-[var(--color-success-ink)]"
         >
           {statusNotice}
         </div>
@@ -87,7 +90,7 @@ export function MyBookingsPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
+          className="mb-6 rounded-[8px] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-[15px] font-medium text-[var(--color-danger-ink)]"
         >
           {error}
         </div>
@@ -98,18 +101,18 @@ export function MyBookingsPage() {
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="h-36 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
+              className="h-36 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)]"
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-[4px] border border-[var(--color-border)] p-12 text-center">
-          <h2 className="text-[28px] font-bold uppercase">No bookings yet</h2>
-          <p className="mt-2 text-[16px] text-[var(--color-ink-secondary)]">
+        <div className="box-card p-12 text-center">
+          <h2 className="text-[28px] font-medium">No bookings yet</h2>
+          <p className="mt-2 text-[15px] text-[var(--color-ink-secondary)]">
             Once you reserve tickets for an event, your passes will appear here.
           </p>
           <Link to="/" className="btn-primary mt-6">
-            Discover Events
+            Discover Events →
           </Link>
         </div>
       ) : (
@@ -127,16 +130,16 @@ export function MyBookingsPage() {
                 <img
                   src={getEventImageUrl(booking.event.image_url, booking.event.category)}
                   alt={booking.event.name}
-                  className="h-36 w-full shrink-0 rounded-[4px] border border-[var(--color-border)] object-cover sm:h-28 sm:w-44"
+                  className="h-36 w-full shrink-0 rounded-[8px] border border-[var(--color-border)] object-cover sm:h-28 sm:w-44"
                 />
 
                 <div className="flex flex-1 items-start gap-4">
                   <div className="w-12 shrink-0 border-r border-[var(--color-border)] pr-3 text-center">
-                    <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
+                    <div className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-accent-eyebrow)]">
                       {formatEventMonth(booking.event.event_date)}
                     </div>
                     <div
-                      className="mt-0.5 text-[30px] font-bold leading-none text-[var(--color-ink)]"
+                      className="mt-0.5 text-[28px] font-medium leading-none text-[var(--color-ink)]"
                       style={{ fontFamily: 'var(--font-display)' }}
                     >
                       {formatEventDay(booking.event.event_date)}
@@ -144,7 +147,7 @@ export function MyBookingsPage() {
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[14px]">
+                    <div className="flex flex-wrap items-center gap-2 text-[13px]">
                       <span
                         className={`font-semibold uppercase tracking-wider ${
                           isCancelled
@@ -154,32 +157,32 @@ export function MyBookingsPage() {
                       >
                         {booking.status}
                       </span>
-                      <span className="text-[var(--color-ink-secondary)]" aria-hidden="true">
+                      <span className="text-[var(--color-ink-muted)]" aria-hidden="true">
                         ·
                       </span>
                       <span className="text-[var(--color-ink-secondary)]">
                         {CATEGORY_LABELS[booking.event.category]}
                       </span>
-                      <span className="text-[var(--color-ink-secondary)]" aria-hidden="true">
+                      <span className="text-[var(--color-ink-muted)]" aria-hidden="true">
                         ·
                       </span>
-                      <span className="text-[var(--color-ink-secondary)]">#{booking.id}</span>
+                      <span className="text-[var(--color-ink-muted)]">#{booking.id}</span>
                     </div>
 
-                    <h2 className="text-[22px] font-bold leading-tight">
+                    <h2 className="text-[22px] font-medium leading-snug">
                       <Link
                         to={`/events/${booking.event_id}`}
-                        className="hover:underline underline-offset-2"
+                        className="hover:underline underline-offset-4"
                       >
                         {booking.event.name}
                       </Link>
                     </h2>
 
-                    <p className="text-[16px] text-[var(--color-ink-secondary)]">
+                    <p className="text-[15px] text-[var(--color-ink-secondary)]">
                       {booking.event.venue} · {formatEventTime(booking.event.event_date)}
                     </p>
 
-                    <p className="text-[14px] text-[var(--color-ink-secondary)]">
+                    <p className="text-[13px] text-[var(--color-ink-muted)]">
                       Booked {formatDateTimeFull(booking.booking_date)} · {booking.tickets} ×{' '}
                       {formatCurrency(booking.ticket_price_at_booking)}
                     </p>
@@ -188,9 +191,9 @@ export function MyBookingsPage() {
 
                 <div className="flex flex-row items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                   <div className="sm:text-right">
-                    <div className="text-[14px] text-[var(--color-ink-secondary)]">Total</div>
+                    <div className="text-[13px] text-[var(--color-ink-secondary)]">Total</div>
                     <div
-                      className="text-[28px] font-bold leading-none text-[var(--color-ink)]"
+                      className="text-[26px] font-medium leading-none text-[var(--color-accent)]"
                       style={{ fontFamily: 'var(--font-display)' }}
                     >
                       {formatCurrency(booking.total_price)}
@@ -201,12 +204,12 @@ export function MyBookingsPage() {
                     <button
                       type="button"
                       onClick={() => setCancelTarget(booking)}
-                      className="btn-secondary min-h-[40px] border-[var(--color-danger-border)] text-[var(--color-danger-ink)] hover:border-[var(--color-danger-ink)]"
+                      className="btn-secondary min-h-[38px] border-[var(--color-danger-border)] text-[var(--color-danger-ink)] hover:border-[var(--color-danger-ink)]"
                     >
                       Cancel Booking
                     </button>
                   ) : (
-                    <span className="text-[14px] font-medium text-[var(--color-ink-secondary)]">
+                    <span className="text-[13px] font-medium text-[var(--color-ink-muted)]">
                       {isCancelled ? 'Seats restored' : 'Event started'}
                     </span>
                   )}
@@ -220,10 +223,10 @@ export function MyBookingsPage() {
       <ModalDialog
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
-        title="Cancel This Booking?"
+        title="Cancel this booking?"
         subtitle={cancelTarget ? `${cancelTarget.event.name} (${cancelTarget.tickets} tickets)` : ''}
       >
-        <p className="text-[16px] text-[var(--color-ink-secondary)]">
+        <p className="text-[15px] text-[var(--color-ink-secondary)]">
           Cancelling marks booking #{cancelTarget?.id} as cancelled and returns{' '}
           <strong className="text-[var(--color-ink)]">{cancelTarget?.tickets}</strong> seat(s) to
           event inventory.

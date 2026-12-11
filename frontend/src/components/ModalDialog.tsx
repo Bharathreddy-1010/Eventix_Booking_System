@@ -80,23 +80,23 @@ export function ModalDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] p-0 text-[var(--color-ink)]`}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-ink)]`}
     >
       <div className="p-6">
         <div className="mb-4 flex items-start justify-between gap-4 border-b border-[var(--color-border)] pb-4">
           <div>
-            <h1 id={titleId} className="text-2xl font-bold uppercase tracking-tight">
+            <h1 id={titleId} className="text-[26px] font-medium tracking-tight">
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">{subtitle}</p>
+              <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close dialog"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-ink)] transition-colors hover:border-[var(--color-border-strong)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

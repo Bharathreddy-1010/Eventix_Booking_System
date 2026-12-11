@@ -32,14 +32,28 @@ export function RegisterPage() {
   };
 
   return (
-    <section className="grid min-h-[calc(100vh-146px)] grid-cols-1 lg:grid-cols-2">
-      {/* Left Part: Editorial Sign Up Form */}
-      <div className="flex items-center justify-center bg-[var(--color-bg)] px-4 py-10 sm:px-8">
-        <div className="box-card w-full max-w-md p-6 sm:p-8">
-          <div className="mb-6 border-b border-[var(--color-border)] pb-4">
-            <h1 className="text-[36px] font-bold uppercase tracking-tight">Create Your Account</h1>
-            <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
-              Register to discover events and reserve tickets.
+    <section className="grid min-h-[calc(100vh-65px)] grid-cols-1 lg:grid-cols-2">
+      {/* Left Half: Full-Height Concert Video Starting at 11s */}
+      <div className="border-b border-[var(--color-border)] lg:border-r lg:border-b-0">
+        <AuthSplitVideo
+          src={loginVideo}
+          startSeconds={11}
+          ariaLabel="Live concert stage performance animation"
+          headlineTop="Every seat confirmed,"
+          headlineItalic="direct from the box office."
+          subcopy="Open an Eventix account to discover live shows, lock seats safely, and manage your passes in one place."
+        />
+      </div>
+
+      {/* Right Half: Dark Editorial Sign Up Form */}
+      <div className="flex items-center justify-center bg-[var(--color-bg)] px-6 py-12 sm:px-12">
+        <div className="w-full max-w-md">
+          <div className="mb-6">
+            <h1 className="text-[36px] font-medium tracking-tight text-[var(--color-ink)]">
+              Create account
+            </h1>
+            <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
+              Register to explore live events and book tickets.
             </p>
           </div>
 
@@ -47,7 +61,7 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="register-name"
-                className="mb-1.5 block text-[16px] font-medium text-[var(--color-ink)]"
+                className="mb-1.5 block text-[14px] font-medium text-[var(--color-ink-secondary)]"
               >
                 Full name
               </label>
@@ -68,9 +82,9 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="register-email"
-                className="mb-1.5 block text-[16px] font-medium text-[var(--color-ink)]"
+                className="mb-1.5 block text-[14px] font-medium text-[var(--color-ink-secondary)]"
               >
-                Email address
+                Email
               </label>
               <input
                 id="register-email"
@@ -91,13 +105,13 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="register-password"
-                className="mb-1 block text-[16px] font-medium text-[var(--color-ink)]"
+                className="mb-1 block text-[14px] font-medium text-[var(--color-ink-secondary)]"
               >
                 Password
               </label>
               <p
                 id="register-password-hint"
-                className="mb-1.5 text-[14px] text-[var(--color-ink-secondary)]"
+                className="mb-1.5 text-[13px] text-[var(--color-ink-muted)]"
               >
                 At least 6 characters.
               </p>
@@ -120,7 +134,7 @@ export function RegisterPage() {
                   aria-pressed={showPassword}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[4px] text-[var(--color-ink-secondary)] transition-colors hover:text-[var(--color-ink)]"
+                  className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[6px] text-[var(--color-ink-secondary)] transition-colors hover:text-[var(--color-ink)]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -134,33 +148,34 @@ export function RegisterPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
+                className="rounded-[8px] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-[14px] font-medium text-[var(--color-danger-ink)]"
               >
                 {error}
               </div>
             )}
 
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
-              {isSubmitting ? 'Creating account...' : 'Create Account'}
+              {isSubmitting ? 'Creating account...' : 'Create account →'}
             </button>
           </form>
 
-          <p className="mt-6 text-[16px] text-[var(--color-ink-secondary)]">
-            Already have an account?{' '}
-            <Link to="/login" className="editorial-link">
-              Sign in
-            </Link>
-          </p>
+          <div className="mt-6 space-y-2 text-[14px] text-[var(--color-ink-secondary)]">
+            <p>
+              Already have an account?{' '}
+              <Link to="/login" className="editorial-link">
+                Sign in
+              </Link>
+            </p>
+            <p>
+              <Link
+                to="/"
+                className="underline underline-offset-4 transition-colors hover:text-[var(--color-ink)]"
+              >
+                Browse upcoming events first
+              </Link>
+            </p>
+          </div>
         </div>
-      </div>
-
-      {/* Right Part: Concert Animation Video Starting at 11 Seconds */}
-      <div className="border-t border-[var(--color-border)] lg:border-t-0 lg:border-l">
-        <AuthSplitVideo
-          src={loginVideo}
-          startSeconds={11}
-          ariaLabel="Live concert stage performance animation"
-        />
       </div>
     </section>
   );

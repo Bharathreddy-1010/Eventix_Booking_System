@@ -25,7 +25,7 @@ export function CategoryStrip({ activeCategory, onSelectCategory }: CategoryStri
       <div
         role="tablist"
         aria-label="Filter events by category"
-        className="flex items-center gap-6 overflow-x-auto border-b border-[var(--color-border)]"
+        className="flex items-center gap-6 overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-6"
       >
         {CATEGORY_TABS.map((tab) => {
           const isSelected = activeCategory === tab.id;
@@ -36,7 +36,7 @@ export function CategoryStrip({ activeCategory, onSelectCategory }: CategoryStri
               role="tab"
               aria-selected={isSelected}
               onClick={() => onSelectCategory(tab.id)}
-              className={`shrink-0 cursor-pointer border-b-2 py-3 text-[16px] transition-colors ${
+              className={`shrink-0 cursor-pointer border-b-2 py-3.5 text-[15px] transition-colors ${
                 isSelected
                   ? 'border-[var(--color-accent)] font-semibold text-[var(--color-accent)]'
                   : 'border-transparent font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'

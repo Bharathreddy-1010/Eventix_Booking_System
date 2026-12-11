@@ -53,12 +53,12 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
     <ModalDialog
       open={open}
       onClose={onClose}
-      title={confirmedBooking ? 'Booking Confirmed' : 'Book Tickets'}
+      title={confirmedBooking ? 'Booking Confirmed' : 'Reserve Tickets'}
       subtitle={confirmedBooking ? `Reference #${confirmedBooking.id}` : event.name}
     >
       {confirmedBooking ? (
         <div className="space-y-4">
-          <div className="rounded-[4px] border border-[var(--color-success-border)] p-4 text-[16px] text-[var(--color-success-ink)]">
+          <div className="rounded-[8px] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-4 text-[15px] text-[var(--color-success-ink)]">
             <p className="font-semibold">Tickets confirmed.</p>
             <p className="mt-1 text-[var(--color-ink)]">
               {confirmedBooking.tickets} ticket(s) reserved for{' '}
@@ -66,22 +66,22 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
             </p>
           </div>
 
-          <dl className="grid grid-cols-2 gap-4 rounded-[4px] border border-[var(--color-border)] p-4 text-[16px]">
+          <dl className="grid grid-cols-2 gap-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[15px]">
             <div>
-              <dt className="text-[14px] text-[var(--color-ink-secondary)]">Event</dt>
-              <dd className="mt-1 font-semibold">{event.name}</dd>
+              <dt className="text-[13px] text-[var(--color-ink-secondary)]">Event</dt>
+              <dd className="mt-1 font-medium">{event.name}</dd>
             </div>
             <div>
-              <dt className="text-[14px] text-[var(--color-ink-secondary)]">Date &amp; Time</dt>
-              <dd className="mt-1 font-semibold">{formatDateTimeFull(event.event_date)}</dd>
+              <dt className="text-[13px] text-[var(--color-ink-secondary)]">Date &amp; Time</dt>
+              <dd className="mt-1 font-medium">{formatDateTimeFull(event.event_date)}</dd>
             </div>
             <div>
-              <dt className="text-[14px] text-[var(--color-ink-secondary)]">Quantity</dt>
-              <dd className="mt-1 font-semibold">{confirmedBooking.tickets}</dd>
+              <dt className="text-[13px] text-[var(--color-ink-secondary)]">Quantity</dt>
+              <dd className="mt-1 font-medium">{confirmedBooking.tickets}</dd>
             </div>
             <div>
-              <dt className="text-[14px] text-[var(--color-ink-secondary)]">Total Paid</dt>
-              <dd className="mt-1 font-semibold">
+              <dt className="text-[13px] text-[var(--color-ink-secondary)]">Total Paid</dt>
+              <dd className="mt-1 font-semibold text-[var(--color-accent)]">
                 {formatCurrency(confirmedBooking.total_price)}
               </dd>
             </div>
@@ -89,7 +89,7 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link to="/bookings" onClick={onClose} className="btn-primary flex-1">
-              View My Bookings
+              View My Bookings →
             </Link>
             <button type="button" onClick={onClose} className="btn-secondary flex-1">
               Done
@@ -98,7 +98,7 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2 rounded-[4px] border border-[var(--color-border)] p-4 text-[16px]">
+          <div className="space-y-2 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[15px]">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[var(--color-ink-secondary)]">Venue</span>
               <span className="text-right font-medium">{event.venue}</span>
@@ -120,7 +120,7 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
           <div>
             <label
               htmlFor="ticket-qty"
-              className="mb-2 block text-[16px] font-medium text-[var(--color-ink)]"
+              className="mb-2 block text-[15px] font-medium text-[var(--color-ink)]"
             >
               Number of Tickets
             </label>
@@ -160,15 +160,15 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-4 py-3">
-            <div className="text-[16px]">
-              <div className="text-[14px] text-[var(--color-ink-secondary)]">
+          <div className="flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3">
+            <div>
+              <div className="text-[13px] text-[var(--color-ink-secondary)]">
                 {tickets} × {formatCurrency(event.ticket_price)}
               </div>
-              <div className="font-semibold">Total</div>
+              <div className="text-[15px] font-medium">Total</div>
             </div>
             <div
-              className="text-3xl font-bold text-[var(--color-ink)]"
+              className="text-[30px] font-medium text-[var(--color-accent)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {formatCurrency(totalPrice)}
@@ -178,7 +178,7 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
           {error && (
             <div
               role="alert"
-              className="rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
+              className="rounded-[8px] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-[15px] font-medium text-[var(--color-danger-ink)]"
             >
               {error}
             </div>

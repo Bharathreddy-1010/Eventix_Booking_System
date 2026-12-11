@@ -19,7 +19,7 @@
     color: var(--color-ink);
     font-size: var(--text-base);
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.55;
     overflow-x: clip;
   }
 
@@ -28,9 +28,9 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
   }
 
@@ -56,35 +56,39 @@
   }
 
   dialog::backdrop {
-    background: rgba(20, 20, 20, 0.55);
+    background: rgba(0, 0, 0, 0.72);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 }
 
-/* Editorial Box-Office Primitives */
+/* Reference Editorial Card & Controls */
 .box-card {
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  transition: border-color var(--duration-fast) ease;
+  border-radius: var(--radius-lg);
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
 }
 
 .box-card-interactive:hover {
   border-color: var(--color-border-strong);
+  background-color: var(--color-surface-elevated);
 }
 
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: 44px;
-  padding: var(--space-1) var(--space-3);
+  padding: 0.625rem 1.35rem;
   border-radius: var(--radius);
   background-color: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 600;
-  font-size: var(--text-base);
+  font-size: 0.9375rem;
   line-height: 1.25;
   border: var(--border-width) solid var(--color-accent);
   cursor: pointer;
@@ -101,7 +105,7 @@
 .btn-primary:disabled {
   background-color: var(--color-surface-muted);
   border-color: var(--color-border);
-  color: var(--color-ink-secondary);
+  color: var(--color-ink-muted);
   cursor: not-allowed;
 }
 
@@ -109,62 +113,66 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: 44px;
-  padding: var(--space-1) var(--space-2);
+  padding: 0.625rem 1.25rem;
   border-radius: var(--radius);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-elevated);
   color: var(--color-ink);
   font-weight: 500;
-  font-size: var(--text-base);
+  font-size: 0.9375rem;
   line-height: 1.25;
   border: var(--border-width) solid var(--color-border);
   cursor: pointer;
-  transition: border-color var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--color-border-strong);
+  background-color: #242424;
 }
 
 .btn-secondary:disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
 .input-editorial {
   width: 100%;
   min-height: 44px;
-  padding: var(--space-1) var(--space-2);
+  padding: 0.65rem 0.95rem;
   border-radius: var(--radius);
   border: var(--border-width) solid var(--color-border);
-  background-color: var(--color-surface);
+  background-color: #121212;
   color: var(--color-ink);
   font-size: var(--text-base);
   transition: border-color var(--duration-fast) ease;
 }
 
 .input-editorial::placeholder {
-  color: var(--color-ink-secondary);
+  color: var(--color-ink-muted);
 }
 
 .input-editorial:focus {
   outline: none;
-  border-color: var(--color-ink);
+  border-color: var(--color-accent);
 }
 
 .input-editorial:user-invalid {
-  border-color: var(--color-accent);
+  border-color: var(--color-danger-ink);
 }
 
 .editorial-link {
   color: var(--color-accent);
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .editorial-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--color-accent-italic);
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {

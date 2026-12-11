@@ -1,41 +1,52 @@
 /* ==========================================================================
-   Eventix Design System — Editorial Box Office & Gig Poster Listing
+   Eventix Design System — Editorial Dark & Warm Amber (Reference Style)
    Shared CSS custom properties for colors, typography, spacing & borders
    ========================================================================== */
 
 :root {
-  /* Core Colors */
-  --color-bg: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f7f7f7;
-  --color-ink: #141414;
-  --color-ink-secondary: #5c5c5c;
-  --color-border: #dadada;
-  --color-border-strong: #141414;
+  /* Core Palette from Reference Images */
+  --color-bg: #0d0d0d;
+  --color-surface: #141414;
+  --color-surface-elevated: #1b1b1b;
+  --color-surface-muted: #181818;
 
-  /* Accent — primary buttons, links, and active states only */
-  --color-accent: #c8102e;
-  --color-accent-hover: #a60d26;
-  --color-on-accent: #ffffff;
+  /* Ink */
+  --color-ink: #f5f3ef;
+  --color-ink-secondary: #a1a19c;
+  --color-ink-muted: #787773;
 
-  /* Semantic Status Colors (flat, unblurred) */
-  --color-success-ink: #146c43;
-  --color-success-border: #146c43;
-  --color-danger-ink: #c8102e;
-  --color-danger-border: #c8102e;
+  /* Borders */
+  --color-border: #262626;
+  --color-border-strong: #44423d;
+
+  /* Brand Amber / Gold Accent */
+  --color-accent: #f5a614;
+  --color-accent-hover: #e09408;
+  --color-accent-text: #f5a614;
+  --color-accent-eyebrow: #d9a23d;
+  --color-accent-italic: #e8d29b;
+  --color-on-accent: #111111;
+
+  /* Semantic Status */
+  --color-success-ink: #34d399;
+  --color-success-border: rgba(52, 211, 153, 0.35);
+  --color-success-bg: rgba(16, 185, 129, 0.1);
+  --color-danger-ink: #f87171;
+  --color-danger-border: rgba(248, 113, 113, 0.35);
+  --color-danger-bg: rgba(239, 68, 68, 0.1);
 
   /* Typography */
-  --font-display: 'Barlow Condensed', sans-serif;
-  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
-  /* Type Scale (body >= 16px) */
-  --text-meta: 0.875rem;   /* 14px — secondary labels & dates */
-  --text-base: 1rem;       /* 16px — body copy, inputs, UI */
-  --text-lg: 1.25rem;      /* 20px — card titles & lead text */
-  --text-xl: 1.5rem;       /* 24px — subheadings */
-  --text-2xl: 2rem;        /* 32px — section headings */
-  --text-3xl: 2.5rem;      /* 40px — page headings */
-  --text-hero: clamp(2.75rem, 5vw, 4.25rem);
+  /* Type Scale */
+  --text-meta: 0.8125rem;  /* 13px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 2rem;        /* 32px */
+  --text-3xl: 2.5rem;      /* 40px */
+  --text-hero: clamp(2.5rem, 4.6vw, 3.85rem);
 
   /* 8px Spacing Grid */
   --space-1: 0.5rem;   /* 8px */
@@ -46,9 +57,11 @@
   --space-8: 4rem;     /* 64px */
 
   /* Shape & Borders */
-  --radius: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
   --border-width: 1px;
 
   /* Motion */
-  --duration-fast: 150ms;
+  --duration-fast: 160ms;
 }

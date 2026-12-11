@@ -6,11 +6,11 @@ Eventix is a full-stack Event Discovery and Ticket Booking platform built with *
 
 ## Visual Design Direction
 
-Eventix uses an **Editorial Box-Office & Printed Gig-Poster** design system centralized in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css):
-- **Typography:** **`Barlow Condensed` (700)** for headings and prominent calendar dates paired with **`IBM Plex Sans` (400/500/600)** for body and UI (`16px` base).
-- **Palette:** Pure white background (`#FFFFFF`), primary ink (`#141414`), secondary text (`#5C5C5C`), hairline borders (`#DADADA`), and crimson box-office accent (`#C8102E`) reserved exclusively for primary buttons, links, and active states.
-- **Shape & Grid:** Sharp `4px` corner radius, `1px solid` borders with zero box shadows, gradients, or glassmorphism, built on an `8px` spacing grid.
-- **Layout:** Full-width solid navbar with underlined active link, featured upcoming event hero with rectangular search, single-row category text tabs (`All`, `Music`, `Sports`, `Theatre`, `Conferences`), and date-first event listing cards.
+Eventix uses a **Dark Luxury Editorial** design system centralized in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css):
+- **Typography:** **`Playfair Display`** (upright & italic serif) for editorial headings paired with **`Inter`** (400/500/600/700) for body and UI (`16px` base).
+- **Palette:** Deep obsidian background (`#0D0D0D`), surface cards (`#141414`), warm ivory text (`#F5F3EF`), muted warm gray (`#A1A19C`), hairline borders (`#262626`), warm amber gold accents (`#F5A614`), and champagne italic accents (`#E8D29B`).
+- **Full-Screen Video Backgrounds:** Full-viewport crisp ticket animation (`home page .mp4`) behind the homepage and full-height concert split screen (`login page.mp4` starting at `11s`) on Login and Sign Up.
+- **Shape & Grid:** Clean `8px`–`12px` corners, `1px solid #262626` borders, single-row category text tabs (`All`, `Music`, `Sports`, `Theatre`, `Conferences`), and date-first event listing cards.
 
 ---
 
@@ -164,7 +164,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the screenshot checklis
 - **Antigravity (AI Coding Assistant)** — used interactively across planning, backend TDD, frontend engineering, and documentation.
 
 ### How I Used AI
-1. **Design & Architecture Alignment:** Analyzed the reference layouts and later refined the UI into a bold, editorial box-office & gig-poster design system (`Barlow Condensed` + `IBM Plex Sans`, `#FFFFFF` / `#141414` / `#DADADA` / `#C8102E`, `4px` corners, `8px` grid) alongside the **Node.js + Express + SQLite** clean layered architecture.
+1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#F5A614`, full-screen video backgrounds) alongside the **Node.js + Express + SQLite** clean layered architecture.
 2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first for authentication/RBAC, event CRUD/search, and atomic concurrent bookings/cancellations, committed each Red step, and then implemented the minimal repository/service/controller/route code to pass all 22 tests.
 3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl).

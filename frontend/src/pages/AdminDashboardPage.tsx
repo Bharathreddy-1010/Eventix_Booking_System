@@ -171,16 +171,19 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+    <section className="mx-auto max-w-7xl px-4 py-8 pb-16 sm:px-6 sm:py-12">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
         <div>
-          <h1 className="text-[40px] font-bold uppercase tracking-tight">Box Office Admin</h1>
-          <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
+            Management Console
+          </p>
+          <h1 className="mt-1 text-[38px] font-medium tracking-tight">Box Office Admin</h1>
+          <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
             Manage event listings, seat capacity, and booking activity.
           </p>
         </div>
         <button type="button" onClick={openCreateModal} className="btn-primary">
-          Create Event
+          + Create Event
         </button>
       </div>
 
@@ -188,7 +191,7 @@ export function AdminDashboardPage() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-6 rounded-[4px] border border-[var(--color-success-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-success-ink)]"
+          className="mb-6 rounded-[8px] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-4 py-3 text-[15px] font-medium text-[var(--color-success-ink)]"
         >
           {notice}
         </div>
@@ -197,71 +200,71 @@ export function AdminDashboardPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
+          className="mb-6 rounded-[8px] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-[15px] font-medium text-[var(--color-danger-ink)]"
         >
           {error}
         </div>
       )}
 
-      {/* Flat Bordered KPI Strip */}
+      {/* KPI Strip */}
       {stats && (
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="box-card p-4">
-            <div className="text-[14px] font-medium uppercase tracking-wider text-[var(--color-ink-secondary)]">
+          <div className="box-card p-5">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
               Total Events
             </div>
             <div
-              className="mt-2 text-[40px] font-bold leading-none"
+              className="mt-2 text-[36px] font-medium leading-none text-[var(--color-ink)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {stats.total_events}
             </div>
-            <div className="mt-1 text-[14px] text-[var(--color-ink-secondary)]">
+            <div className="mt-1.5 text-[14px] text-[var(--color-ink-secondary)]">
               {stats.upcoming_events} upcoming
             </div>
           </div>
 
-          <div className="box-card p-4">
-            <div className="text-[14px] font-medium uppercase tracking-wider text-[var(--color-ink-secondary)]">
+          <div className="box-card p-5">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
               Tickets Sold
             </div>
             <div
-              className="mt-2 text-[40px] font-bold leading-none"
+              className="mt-2 text-[36px] font-medium leading-none text-[var(--color-ink)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {stats.tickets_sold}
             </div>
-            <div className="mt-1 text-[14px] text-[var(--color-ink-secondary)]">
+            <div className="mt-1.5 text-[14px] text-[var(--color-ink-secondary)]">
               Confirmed bookings
             </div>
           </div>
 
-          <div className="box-card p-4">
-            <div className="text-[14px] font-medium uppercase tracking-wider text-[var(--color-ink-secondary)]">
+          <div className="box-card p-5">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
               Confirmed / Cancelled
             </div>
             <div
-              className="mt-2 text-[40px] font-bold leading-none"
+              className="mt-2 text-[36px] font-medium leading-none text-[var(--color-ink)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {stats.confirmed_bookings} / {stats.cancelled_bookings}
             </div>
-            <div className="mt-1 text-[14px] text-[var(--color-ink-secondary)]">
+            <div className="mt-1.5 text-[14px] text-[var(--color-ink-secondary)]">
               Booking lifecycle
             </div>
           </div>
 
-          <div className="box-card p-4">
-            <div className="text-[14px] font-medium uppercase tracking-wider text-[var(--color-ink-secondary)]">
+          <div className="box-card p-5">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
               Total Revenue
             </div>
             <div
-              className="mt-2 text-[40px] font-bold leading-none"
+              className="mt-2 text-[36px] font-medium leading-none text-[var(--color-accent)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {formatCurrency(stats.total_revenue)}
             </div>
-            <div className="mt-1 text-[14px] text-[var(--color-ink-secondary)]">
+            <div className="mt-1.5 text-[14px] text-[var(--color-ink-secondary)]">
               Net active sales
             </div>
           </div>
@@ -271,49 +274,47 @@ export function AdminDashboardPage() {
       {/* Events Management Table */}
       <div className="box-card mb-8 overflow-hidden">
         <div className="border-b border-[var(--color-border)] px-6 py-4">
-          <h2 className="text-[24px] font-bold uppercase tracking-tight">
-            All Events ({events.length})
-          </h2>
+          <h2 className="text-[24px] font-medium tracking-tight">All Events ({events.length})</h2>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-[16px] text-[var(--color-ink-secondary)]">
+          <div className="p-8 text-center text-[15px] text-[var(--color-ink-secondary)]">
             Loading inventory...
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[16px]">
+            <table className="w-full border-collapse text-left text-[15px]">
               <caption className="visually-hidden">All managed events</caption>
-              <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[14px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
+              <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[12px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
                 <tr>
-                  <th scope="col" className="px-6 py-3">
+                  <th scope="col" className="px-6 py-3.5">
                     Code &amp; Name
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Category
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Schedule
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Price
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Seats
                   </th>
-                  <th scope="col" className="px-6 py-3 text-right">
+                  <th scope="col" className="px-6 py-3.5 text-right">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)] bg-[var(--color-bg)]">
+              <tbody className="divide-y divide-[var(--color-border)]">
                 {events.map((evt) => {
                   const past = isPastEvent(evt.event_date);
                   return (
                     <tr key={evt.id}>
                       <td className="px-6 py-4">
-                        <div className="font-semibold text-[var(--color-ink)]">{evt.name}</div>
-                        <div className="mt-0.5 text-[14px] text-[var(--color-ink-secondary)]">
+                        <div className="font-medium text-[var(--color-ink)]">{evt.name}</div>
+                        <div className="mt-0.5 text-[13px] text-[var(--color-ink-secondary)]">
                           {evt.event_code} · {evt.venue}
                         </div>
                       </td>
@@ -323,7 +324,7 @@ export function AdminDashboardPage() {
                       <td className="px-4 py-4 text-[14px] text-[var(--color-ink-secondary)]">
                         <div>{formatDateTimeFull(evt.event_date)}</div>
                         {past && (
-                          <span className="mt-0.5 inline-block font-semibold uppercase text-[var(--color-accent)]">
+                          <span className="mt-0.5 inline-block text-[12px] font-semibold uppercase text-[var(--color-accent)]">
                             Past
                           </span>
                         )}
@@ -331,7 +332,7 @@ export function AdminDashboardPage() {
                       <td className="px-4 py-4 font-semibold">{formatCurrency(evt.ticket_price)}</td>
                       <td className="px-4 py-4">
                         <span className="font-semibold">{evt.seats_available}</span>
-                        <span className="text-[14px] text-[var(--color-ink-secondary)]">
+                        <span className="text-[13px] text-[var(--color-ink-muted)]">
                           {' '}
                           / {evt.total_seats}
                         </span>
@@ -345,7 +346,7 @@ export function AdminDashboardPage() {
                               setSeatsToAdd(25);
                             }}
                             aria-label={`Add seats to ${evt.name}`}
-                            className="btn-secondary min-h-[36px] px-3 py-1 text-[14px]"
+                            className="btn-secondary min-h-[36px] px-3 py-1 text-[13px]"
                           >
                             + Seats
                           </button>
@@ -353,7 +354,7 @@ export function AdminDashboardPage() {
                             type="button"
                             onClick={() => openEditModal(evt)}
                             aria-label={`Edit ${evt.name}`}
-                            className="btn-secondary min-h-[36px] px-3 py-1 text-[14px]"
+                            className="btn-secondary min-h-[36px] px-3 py-1 text-[13px]"
                           >
                             Edit
                           </button>
@@ -361,7 +362,7 @@ export function AdminDashboardPage() {
                             type="button"
                             onClick={() => setDeleteTarget(evt)}
                             aria-label={`Delete ${evt.name}`}
-                            className="btn-secondary min-h-[36px] border-[var(--color-danger-border)] px-3 py-1 text-[14px] text-[var(--color-danger-ink)] hover:border-[var(--color-danger-ink)]"
+                            className="btn-secondary min-h-[36px] border-[var(--color-danger-border)] px-3 py-1 text-[13px] text-[var(--color-danger-ink)] hover:border-[var(--color-danger-ink)]"
                           >
                             Delete
                           </button>
@@ -379,55 +380,55 @@ export function AdminDashboardPage() {
       {/* Recent Bookings */}
       <div className="box-card overflow-hidden">
         <div className="border-b border-[var(--color-border)] px-6 py-4">
-          <h2 className="text-[24px] font-bold uppercase tracking-tight">Recent Bookings</h2>
+          <h2 className="text-[24px] font-medium tracking-tight">Recent Bookings</h2>
         </div>
 
         {recentBookings.length === 0 ? (
-          <div className="p-8 text-center text-[16px] text-[var(--color-ink-secondary)]">
+          <div className="p-8 text-center text-[15px] text-[var(--color-ink-secondary)]">
             No bookings recorded yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[16px]">
+            <table className="w-full border-collapse text-left text-[15px]">
               <caption className="visually-hidden">Recent ticket bookings</caption>
-              <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[14px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
+              <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[12px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
                 <tr>
-                  <th scope="col" className="px-6 py-3">
+                  <th scope="col" className="px-6 py-3.5">
                     Booking
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Attendee
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Event
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Tickets
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Total
                   </th>
-                  <th scope="col" className="px-6 py-3">
+                  <th scope="col" className="px-6 py-3.5">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)] bg-[var(--color-bg)]">
+              <tbody className="divide-y divide-[var(--color-border)]">
                 {recentBookings.map((b) => (
                   <tr key={b.id}>
-                    <td className="px-6 py-3 font-semibold">#{b.id}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-6 py-3.5 font-semibold">#{b.id}</td>
+                    <td className="px-4 py-3.5">
                       <div className="font-medium">{b.user_name}</div>
-                      <div className="text-[14px] text-[var(--color-ink-secondary)]">
+                      <div className="text-[13px] text-[var(--color-ink-secondary)]">
                         {b.user_email}
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-medium">{b.event.name}</td>
-                    <td className="px-4 py-3">{b.tickets}</td>
-                    <td className="px-4 py-3 font-semibold">{formatCurrency(b.total_price)}</td>
-                    <td className="px-6 py-3">
+                    <td className="px-4 py-3.5 font-medium">{b.event.name}</td>
+                    <td className="px-4 py-3.5">{b.tickets}</td>
+                    <td className="px-4 py-3.5 font-semibold">{formatCurrency(b.total_price)}</td>
+                    <td className="px-6 py-3.5">
                       <span
-                        className={`text-[14px] font-semibold uppercase ${
+                        className={`text-[13px] font-semibold uppercase ${
                           b.status === 'cancelled'
                             ? 'text-[var(--color-danger-ink)]'
                             : 'text-[var(--color-success-ink)]'
@@ -455,7 +456,10 @@ export function AdminDashboardPage() {
         <form onSubmit={handleSaveEvent} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="evt-code" className="mb-1 block text-[14px] font-medium">
+              <label
+                htmlFor="evt-code"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+              >
                 Event Code
               </label>
               <input
@@ -469,7 +473,10 @@ export function AdminDashboardPage() {
             </div>
 
             <div>
-              <label htmlFor="evt-category" className="mb-1 block text-[14px] font-medium">
+              <label
+                htmlFor="evt-category"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+              >
                 Category
               </label>
               <select
@@ -489,7 +496,10 @@ export function AdminDashboardPage() {
           </div>
 
           <div>
-            <label htmlFor="evt-name" className="mb-1 block text-[14px] font-medium">
+            <label
+              htmlFor="evt-name"
+              className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+            >
               Event Name
             </label>
             <input
@@ -504,7 +514,10 @@ export function AdminDashboardPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="evt-venue" className="mb-1 block text-[14px] font-medium">
+              <label
+                htmlFor="evt-venue"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+              >
                 Venue
               </label>
               <input
@@ -518,7 +531,10 @@ export function AdminDashboardPage() {
             </div>
 
             <div>
-              <label htmlFor="evt-date" className="mb-1 block text-[14px] font-medium">
+              <label
+                htmlFor="evt-date"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+              >
                 Date &amp; Time
               </label>
               <input
@@ -534,7 +550,10 @@ export function AdminDashboardPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="evt-price" className="mb-1 block text-[14px] font-medium">
+              <label
+                htmlFor="evt-price"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+              >
                 Ticket Price (₹)
               </label>
               <input
@@ -552,7 +571,10 @@ export function AdminDashboardPage() {
             </div>
 
             <div>
-              <label htmlFor="evt-seats" className="mb-1 block text-[14px] font-medium">
+              <label
+                htmlFor="evt-seats"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+              >
                 Seats Available
               </label>
               <input
@@ -571,7 +593,10 @@ export function AdminDashboardPage() {
           </div>
 
           <div>
-            <label htmlFor="evt-image" className="mb-1 block text-[14px] font-medium">
+            <label
+              htmlFor="evt-image"
+              className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+            >
               Cover Image URL (optional)
             </label>
             <input
@@ -585,7 +610,10 @@ export function AdminDashboardPage() {
           </div>
 
           <div>
-            <label htmlFor="evt-desc" className="mb-1 block text-[14px] font-medium">
+            <label
+              htmlFor="evt-desc"
+              className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
+            >
               Description
             </label>
             <textarea
@@ -601,7 +629,7 @@ export function AdminDashboardPage() {
           {formError && (
             <div
               role="alert"
-              className="rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
+              className="rounded-[8px] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-[14px] font-medium text-[var(--color-danger-ink)]"
             >
               {formError}
             </div>
@@ -635,7 +663,10 @@ export function AdminDashboardPage() {
       >
         <form onSubmit={handleAddSeatsSubmit} className="space-y-4">
           <div>
-            <label htmlFor="add-seats-count" className="mb-1.5 block text-[16px] font-medium">
+            <label
+              htmlFor="add-seats-count"
+              className="mb-1.5 block text-[14px] font-medium text-[var(--color-ink-secondary)]"
+            >
               Additional Seats to Release
             </label>
             <input
@@ -669,10 +700,10 @@ export function AdminDashboardPage() {
       <ModalDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        title="Delete This Event?"
+        title="Delete this event?"
         subtitle={deleteTarget?.name}
       >
-        <p className="text-[16px] text-[var(--color-ink-secondary)]">
+        <p className="text-[15px] text-[var(--color-ink-secondary)]">
           Are you sure you want to permanently remove{' '}
           <strong className="text-[var(--color-ink)]">{deleteTarget?.name}</strong>? Events with
           existing bookings cannot be deleted to preserve attendee records.

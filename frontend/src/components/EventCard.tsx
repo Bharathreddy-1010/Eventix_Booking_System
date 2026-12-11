@@ -32,15 +32,15 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
         />
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start gap-4">
           {/* Prominent Box-Office Date Block */}
           <div className="w-12 shrink-0 border-r border-[var(--color-border)] pr-3 text-center">
-            <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
+            <div className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-accent-eyebrow)]">
               {formatEventMonth(event.event_date)}
             </div>
             <div
-              className="mt-0.5 text-[32px] font-bold leading-none text-[var(--color-ink)]"
+              className="mt-0.5 text-[30px] font-medium leading-none text-[var(--color-ink)]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {formatEventDay(event.event_date)}
@@ -48,41 +48,43 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="text-[22px] font-bold leading-tight text-[var(--color-ink)]">
+            <h3 className="text-[22px] font-medium leading-snug text-[var(--color-ink)]">
               <Link
                 to={`/events/${event.id}`}
-                className="after:absolute after:inset-0 hover:underline underline-offset-2"
+                className="after:absolute after:inset-0 hover:underline underline-offset-4"
               >
                 {event.name}
               </Link>
             </h3>
-            <p className="mt-1 truncate text-[16px] text-[var(--color-ink-secondary)]">
+            <p className="mt-1.5 truncate text-[15px] text-[var(--color-ink-secondary)]">
               {event.venue}
             </p>
-            <p className="mt-0.5 text-[16px] text-[var(--color-ink-secondary)]">
+            <p className="mt-0.5 text-[14px] text-[var(--color-ink-muted)]">
               {formatEventTime(event.event_date)}
             </p>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-4">
           <div className="min-w-0">
-            <div className="text-[16px] text-[var(--color-ink)]">
+            <div className="text-[15px] text-[var(--color-ink)]">
               <span className="text-[var(--color-ink-secondary)]">
                 {CATEGORY_LABELS[event.category]}
               </span>
-              <span className="mx-1.5 text-[var(--color-ink-secondary)]" aria-hidden="true">
+              <span className="mx-1.5 text-[var(--color-ink-muted)]" aria-hidden="true">
                 ·
               </span>
-              <span className="font-semibold">{formatCurrency(event.ticket_price)}</span>
+              <span className="font-semibold text-[var(--color-ink)]">
+                {formatCurrency(event.ticket_price)}
+              </span>
             </div>
             {lowSeats && (
-              <p className="mt-0.5 text-[14px] font-medium text-[var(--color-accent)]">
+              <p className="mt-0.5 text-[13px] font-medium text-[var(--color-accent)]">
                 {event.seats_available} seats left
               </p>
             )}
             {soldOut && !started && (
-              <p className="mt-0.5 text-[14px] font-medium text-[var(--color-accent)]">
+              <p className="mt-0.5 text-[13px] font-medium text-[var(--color-danger-ink)]">
                 Sold out
               </p>
             )}
@@ -92,9 +94,9 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
             type="button"
             disabled={disabled}
             onClick={() => onBookClick(event)}
-            className="btn-primary relative z-10 px-4 py-2"
+            className="btn-primary relative z-10 min-h-[40px] px-4 py-1.5"
           >
-            {started ? 'Started' : soldOut ? 'Sold Out' : 'Book'}
+            {started ? 'Started' : soldOut ? 'Sold Out' : 'Book →'}
           </button>
         </div>
       </div>

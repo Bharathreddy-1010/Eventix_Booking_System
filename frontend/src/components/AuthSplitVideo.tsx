@@ -5,16 +5,22 @@ interface AuthSplitVideoProps {
   src: string;
   startSeconds?: number;
   ariaLabel: string;
+  headlineTop: string;
+  headlineItalic: string;
+  subcopy: string;
 }
 
 /**
- * Full-bleed split-panel video that begins playback cleanly at `startSeconds`
- * without flashing earlier frames, and loops strictly from `startSeconds` onward.
+ * Full-bleed split-panel video that begins cleanly at `startSeconds`
+ * without flashing earlier frames, with reference editorial typography.
  */
 export function AuthSplitVideo({
   src,
   startSeconds = 11,
   ariaLabel,
+  headlineTop,
+  headlineItalic,
+  subcopy,
 }: AuthSplitVideoProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const reducedMotion = useReducedMotion();
@@ -80,7 +86,7 @@ export function AuthSplitVideo({
   }, [src, startSeconds, reducedMotion]);
 
   return (
-    <div className="relative h-full min-h-[260px] w-full overflow-hidden bg-[#141414]">
+    <div className="relative flex h-full min-h-[380px] w-full flex-col justify-between overflow-hidden bg-[var(--color-bg)] p-6 sm:p-10 lg:min-h-[calc(100vh-65px)] lg:p-14">
       <video
         ref={videoRef}
         src={src}
@@ -88,10 +94,60 @@ export function AuthSplitVideo({
         playsInline
         preload="auto"
         aria-label={ariaLabel}
-        className={`h-full w-full object-cover object-center transition-opacity duration-200 ${
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200 ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
       />
+
+      <div className="relative z-10">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
+          Eventix Box Office
+        </p>
+      </div>
+
+      <div className="relative z-10 max-w-lg py-12">
+        <h2 className="text-[36px] font-medium leading-[1.08] tracking-tight text-[var(--color-ink)] sm:text-[46px]">
+          {headlineTop} <br />
+          <span className="italic text-[var(--color-accent-italic)]">{headlineItalic}</span>
+        </h2>
+        <p className="mt-4 text-[16px] leading-relaxed text-[#E4E1DB]">{subcopy}</p>
+      </div>
+
+      <div className="relative z-10 grid max-w-md grid-cols-3 gap-6 border-t border-white/25 pt-5">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-secondary)]">
+            Categories
+          </div>
+          <div
+            className="mt-1 text-[22px] font-medium text-[var(--color-ink)]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            4 Live
+          </div>
+        </div>
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-secondary)]">
+            Seat Lock
+          </div>
+          <div
+            className="mt-1 text-[22px] font-medium text-[var(--color-ink)]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Instant
+          </div>
+        </div>
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-secondary)]">
+            Cancellation
+          </div>
+          <div
+            className="mt-1 text-[22px] font-medium text-[var(--color-ink)]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Pre-Show
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
