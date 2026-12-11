@@ -3,7 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import { BookingModal } from '../components/BookingModal';
+import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import type { BookingItem, EventItem } from '../types';
+import commonAnimationVideo from '../../../animations/common animation.mp4';
 import {
   CATEGORY_LABELS,
   formatCurrency,
@@ -47,23 +49,29 @@ export function EventDetailsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="h-[420px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)]" />
+      <div className="relative">
+        <FullScreenBackgroundVideo src={commonAnimationVideo} />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="h-[420px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)]" />
+        </div>
       </div>
     );
   }
 
   if (error || !event) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <div className="box-card p-8">
-          <h1 className="text-[32px] font-medium">Event Unavailable</h1>
-          <p className="mt-2 text-[15px] text-[var(--color-ink-secondary)]">
-            {error || 'We could not find the requested event.'}
-          </p>
-          <Link to="/" className="btn-primary mt-6">
-            Back to Events
-          </Link>
+      <div className="relative">
+        <FullScreenBackgroundVideo src={commonAnimationVideo} />
+        <div className="relative z-10 mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+          <div className="box-card p-8">
+            <h1 className="text-[32px] font-medium">Event Unavailable</h1>
+            <p className="mt-2 text-[15px] text-[var(--color-ink-secondary)]">
+              {error || 'We could not find the requested event.'}
+            </p>
+            <Link to="/" className="btn-primary mt-6">
+              Back to Events
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -86,10 +94,13 @@ export function EventDetailsPage() {
   };
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-8 pb-16 sm:px-6">
-      <Link to="/" className="editorial-link mb-6 inline-block text-[15px]">
-        ← Back to all events
-      </Link>
+    <div className="relative">
+      <FullScreenBackgroundVideo src={commonAnimationVideo} />
+
+      <article className="relative z-10 mx-auto max-w-6xl px-4 py-8 pb-16 sm:px-6">
+        <Link to="/" className="btn-secondary mb-6 inline-flex min-h-[40px] px-4 py-1.5 text-[14px]">
+          ← Back to all events
+        </Link>
 
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
@@ -199,6 +210,7 @@ export function EventDetailsPage() {
         onClose={() => setBookingOpen(false)}
         onSuccess={handleBookingSuccess}
       />
-    </article>
+      </article>
+    </div>
   );
 }

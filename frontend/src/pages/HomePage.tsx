@@ -4,7 +4,7 @@ import { CategoryStrip } from '../components/CategoryStrip';
 import { EventCard } from '../components/EventCard';
 import { BookingModal } from '../components/BookingModal';
 import { useAuth } from '../hooks/useAuth';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
@@ -22,7 +22,6 @@ const INITIAL_FILTERS: EventSearchFilters = {
 
 export function HomePage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const reducedMotion = useReducedMotion();
 
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -119,21 +118,10 @@ export function HomePage() {
 
   return (
     <div className="relative">
-      {/* Entire-screen core background video at full clarity */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--color-bg)]"
-      >
-        <video
-          src={homeHeroVideo}
-          autoPlay={!reducedMotion}
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="h-full w-full object-cover object-[72%_center] md:object-center"
-        />
-      </div>
+      <FullScreenBackgroundVideo
+        src={homeHeroVideo}
+        objectPositionClass="object-[72%_center] md:object-center"
+      />
 
       {/* Foreground Content Layer */}
       <div className="relative z-10">

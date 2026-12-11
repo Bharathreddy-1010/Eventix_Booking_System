@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { bookingApi } from '../services/bookingApi';
 import { getErrorMessage } from '../services/api';
 import { ModalDialog } from '../components/ModalDialog';
+import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import type { BookingItem } from '../types';
+import commonAnimationVideo from '../../../animations/common animation.mp4';
 import {
   CATEGORY_LABELS,
   formatCurrency,
@@ -61,21 +63,24 @@ export function MyBookingsPage() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-8 pb-16 sm:px-6 sm:py-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
-        <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
-            Ticket Ledger
-          </p>
-          <h1 className="mt-1 text-[38px] font-medium tracking-tight">My Bookings</h1>
-          <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
-            Confirmed tickets and cancellation history.
-          </p>
+    <div className="relative">
+      <FullScreenBackgroundVideo src={commonAnimationVideo} />
+
+      <section className="relative z-10 mx-auto max-w-5xl px-4 py-8 pb-16 sm:px-6 sm:py-12">
+        <div className="box-card mb-8 flex flex-wrap items-end justify-between gap-4 px-6 py-5">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
+              Ticket Ledger
+            </p>
+            <h1 className="mt-1 text-[38px] font-medium tracking-tight">My Bookings</h1>
+            <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
+              Confirmed tickets and cancellation history.
+            </p>
+          </div>
+          <Link to="/" className="btn-secondary">
+            Browse Events
+          </Link>
         </div>
-        <Link to="/" className="btn-secondary">
-          Browse Events
-        </Link>
-      </div>
 
       {statusNotice && (
         <div
@@ -250,6 +255,7 @@ export function MyBookingsPage() {
           </button>
         </div>
       </ModalDialog>
-    </section>
+      </section>
+    </div>
   );
 }

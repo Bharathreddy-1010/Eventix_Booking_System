@@ -9,7 +9,7 @@ Eventix is a full-stack Event Discovery and Ticket Booking platform built with *
 Eventix uses a **Dark Luxury Editorial** design system centralized in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css):
 - **Typography:** **`Playfair Display`** (upright & italic serif) for editorial headings paired with **`Inter`** (400/500/600/700) for body and UI (`16px` base).
 - **Palette:** Deep obsidian background (`#0D0D0D`), surface cards (`#141414`), warm ivory text (`#F5F3EF`), muted warm gray (`#A1A19C`), hairline borders (`#262626`), Coral Orange accents (`#FF4B32`), and soft coral italic accents (`#FF8C7A`).
-- **Full-Screen Video Backgrounds:** Full-viewport crisp ticket animation (`home page .mp4`) behind the homepage and full-height concert split screen (`login page.mp4` starting at `11s`) on Login and Sign Up.
+- **Full-Screen Video Backgrounds:** Full-viewport crisp ticket animation (`home page .mp4`) behind the homepage, full-height concert split screen (`login page.mp4` starting at `11s`) on Login and Sign Up, and full-viewport live showcase reel (`common animation.mp4`) across Event Details, My Bookings, and Admin Dashboard.
 - **Shape & Grid:** Clean `8px`–`12px` corners, `1px solid #262626` borders, single-row category text tabs (`All`, `Music`, `Sports`, `Theatre`, `Conferences`), and date-first event listing cards.
 
 ---

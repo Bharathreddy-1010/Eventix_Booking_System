@@ -3,7 +3,9 @@ import { adminApi } from '../services/adminApi';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import { ModalDialog } from '../components/ModalDialog';
+import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import type { AdminStats, BookingItem, EventCategory, EventItem, EventPayload } from '../types';
+import commonAnimationVideo from '../../../animations/common animation.mp4';
 import {
   CATEGORY_LABELS,
   formatCurrency,
@@ -171,21 +173,24 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 pb-16 sm:px-6 sm:py-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
-        <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
-            Management Console
-          </p>
-          <h1 className="mt-1 text-[38px] font-medium tracking-tight">Box Office Admin</h1>
-          <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
-            Manage event listings, seat capacity, and booking activity.
-          </p>
+    <div className="relative">
+      <FullScreenBackgroundVideo src={commonAnimationVideo} />
+
+      <section className="relative z-10 mx-auto max-w-7xl px-4 py-8 pb-16 sm:px-6 sm:py-12">
+        <div className="box-card mb-8 flex flex-wrap items-end justify-between gap-4 px-6 py-5">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-eyebrow)]">
+              Management Console
+            </p>
+            <h1 className="mt-1 text-[38px] font-medium tracking-tight">Box Office Admin</h1>
+            <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
+              Manage event listings, seat capacity, and booking activity.
+            </p>
+          </div>
+          <button type="button" onClick={openCreateModal} className="btn-primary">
+            + Create Event
+          </button>
         </div>
-        <button type="button" onClick={openCreateModal} className="btn-primary">
-          + Create Event
-        </button>
-      </div>
 
       {notice && (
         <div
@@ -727,6 +732,7 @@ export function AdminDashboardPage() {
           </button>
         </div>
       </ModalDialog>
-    </section>
+      </section>
+    </div>
   );
 }
