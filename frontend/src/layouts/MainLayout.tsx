@@ -18,7 +18,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="mt-16 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+      <footer className="mt-auto border-t border-[var(--color-border)] bg-[var(--color-bg)]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-[16px] text-[var(--color-ink-secondary)] sm:flex-row sm:items-center sm:px-6">
           <BrandLogo />
           <p className="text-[16px]">

@@ -4,17 +4,11 @@ import { CategoryStrip } from '../components/CategoryStrip';
 import { EventCard } from '../components/EventCard';
 import { BookingModal } from '../components/BookingModal';
 import { useAuth } from '../hooks/useAuth';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
-import {
-  CATEGORY_LABELS,
-  formatCurrency,
-  formatEventDate,
-  formatEventTime,
-  getEventImageUrl,
-  isPastEvent,
-} from '../utils/formatters';
+import homeHeroVideo from '../../../animations/home page .mp4';
 
 const INITIAL_FILTERS: EventSearchFilters = {
   name: '',
@@ -28,11 +22,11 @@ const INITIAL_FILTERS: EventSearchFilters = {
 
 export function HomePage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const reducedMotion = useReducedMotion();
 
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [featuredEvent, setFeaturedEvent] = useState<EventItem | null>(null);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -53,7 +47,6 @@ export function HomePage() {
     async (activeFilters: EventSearchFilters) => {
       if (!isAuthenticated) {
         setEvents([]);
-        setFeaturedEvent(null);
         return;
       }
 
@@ -74,9 +67,6 @@ export function HomePage() {
           ? await eventApi.search(activeFilters)
           : await eventApi.listUpcoming();
         setEvents(data);
-        if (!filtering) {
-          setFeaturedEvent(data[0] || null);
-        }
       } catch (err) {
         setFetchError(getErrorMessage(err, 'Unable to load upcoming events'));
       } finally {
@@ -91,7 +81,6 @@ export function HomePage() {
       loadEvents(filters);
     } else if (!authLoading && !isAuthenticated) {
       setEvents([]);
-      setFeaturedEvent(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated]);
@@ -126,151 +115,107 @@ export function HomePage() {
           : evt
       )
     );
-    setFeaturedEvent((prev) =>
-      prev && prev.id === booking.event_id
-        ? { ...prev, seats_available: Math.max(0, prev.seats_available - booking.tickets) }
-        : prev
-    );
   };
-
-  const featuredSoldOut = featuredEvent ? featuredEvent.seats_available <= 0 : false;
-  const featuredStarted = featuredEvent ? isPastEvent(featuredEvent.event_date) : false;
 
   return (
     <div>
-      {/* Editorial Box-Office Hero */}
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
-          <div className="flex flex-col gap-6 border-b border-[var(--color-border)] pb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h1 className="text-[44px] font-bold uppercase leading-[0.98] tracking-tight text-[var(--color-ink)] sm:text-[64px]">
-                Box Office &amp; Live Events
-              </h1>
-            </div>
+      {/* Find Your Next Event Hero with Crisp Background Tickets Animation */}
+      <section className="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)] md:min-h-[480px] lg:min-h-[540px]">
+        {/* Full-quality unblurred background video on tablet/desktop */}
+        <video
+          src={homeHeroVideo}
+          autoPlay={!reducedMotion}
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block"
+        />
 
-            <div className="w-full max-w-xl">
-              <search>
-                <form onSubmit={handleSearchSubmit} className="flex gap-2">
-                  <label htmlFor="hero-search-input" className="visually-hidden">
-                    Search events by name, artist, or venue
-                  </label>
-                  <input
-                    id="hero-search-input"
-                    name="q"
-                    type="search"
-                    value={filters.name || ''}
-                    onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
-                    placeholder="Search events, artists, or venues"
-                    className="input-editorial flex-1"
-                  />
-                  <button type="submit" className="btn-primary shrink-0 px-6">
-                    Search
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 md:min-h-[480px] md:grid-cols-12 md:py-12 lg:min-h-[540px]">
+          <div className="md:col-span-6 lg:col-span-6">
+            <h1 className="text-[48px] font-bold uppercase leading-[0.98] tracking-tight text-[var(--color-ink)] sm:text-[60px] md:text-white lg:text-[68px]">
+              Find Your <br />
+              Next Event
+            </h1>
+
+            <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-[var(--color-ink-secondary)] md:text-[var(--color-bg)]">
+              Discover live concerts, championship sports, theatre, and conferences with real-time
+              seat confirmation.
+            </p>
+
+            {/* Simple Rectangular Search Bar */}
+            <search className="mt-6 max-w-xl">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="flex gap-2 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] p-1.5"
+              >
+                <label htmlFor="hero-search-input" className="visually-hidden">
+                  Search events by name, artist, or venue
+                </label>
+                <input
+                  id="hero-search-input"
+                  name="q"
+                  type="search"
+                  value={filters.name || ''}
+                  onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
+                  placeholder="Search events, artists, or venues"
+                  className="min-h-[44px] flex-1 rounded-[4px] bg-[var(--color-bg)] px-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
+                />
+                <button type="submit" className="btn-primary shrink-0 px-6">
+                  Search
+                </button>
+              </form>
+            </search>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-[16px] text-[var(--color-ink-secondary)] md:text-[var(--color-bg)]">
+              {isAuthenticated ? (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={showAdvanced}
+                    onClick={() => {
+                      setShowAdvanced((s) => !s);
+                      document.getElementById('events-section')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="btn-secondary min-h-[40px] px-4 py-1.5"
+                  >
+                    {showAdvanced ? 'Hide Filters' : 'Date, Venue & Price Filters'}
                   </button>
-                </form>
-              </search>
+                  <span className="text-[14px]">Instant seat lock · Pre-event cancellation</span>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="btn-primary min-h-[40px] px-5 py-1.5">
+                    Sign In
+                  </Link>
+                  <Link to="/register" className="btn-secondary min-h-[40px] px-5 py-1.5">
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Featured Upcoming Event */}
-          {featuredEvent ? (
-            <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <Link
-                  to={`/events/${featuredEvent.id}`}
-                  className="block h-full overflow-hidden rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] transition-colors hover:border-[var(--color-ink)]"
-                >
-                  <img
-                    src={getEventImageUrl(featuredEvent.image_url, featuredEvent.category)}
-                    alt={`${featuredEvent.name} at ${featuredEvent.venue}`}
-                    className="aspect-[16/9] h-full w-full object-cover"
-                  />
-                </Link>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-[4px] border border-[var(--color-border)] p-6 lg:col-span-5">
-                <div>
-                  <p className="text-[14px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
-                    Featured · {CATEGORY_LABELS[featuredEvent.category]}
-                  </p>
-                  <h2 className="mt-2 text-[32px] font-bold uppercase leading-none text-[var(--color-ink)] sm:text-[40px]">
-                    <Link
-                      to={`/events/${featuredEvent.id}`}
-                      className="hover:underline underline-offset-4"
-                    >
-                      {featuredEvent.name}
-                    </Link>
-                  </h2>
-
-                  <dl className="mt-6 space-y-2 border-t border-[var(--color-border)] pt-4 text-[16px]">
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--color-ink-secondary)]">Date</dt>
-                      <dd className="text-right font-medium text-[var(--color-ink)]">
-                        {formatEventDate(featuredEvent.event_date)} ·{' '}
-                        {formatEventTime(featuredEvent.event_date)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--color-ink-secondary)]">Venue</dt>
-                      <dd className="text-right font-medium text-[var(--color-ink)]">
-                        {featuredEvent.venue}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--color-ink-secondary)]">Price</dt>
-                      <dd className="text-right font-semibold text-[var(--color-ink)]">
-                        {formatCurrency(featuredEvent.ticket_price)}
-                      </dd>
-                    </div>
-                    {!featuredSoldOut && !featuredStarted && featuredEvent.seats_available < 100 && (
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-[var(--color-ink-secondary)]">Availability</dt>
-                        <dd className="text-right font-semibold text-[var(--color-accent)]">
-                          {featuredEvent.seats_available} seats left
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-4">
-                  <button
-                    type="button"
-                    disabled={featuredSoldOut || featuredStarted}
-                    onClick={() => {
-                      setSelectedEvent(featuredEvent);
-                      setBookingModalOpen(true);
-                    }}
-                    className="btn-primary flex-1"
-                  >
-                    {featuredStarted ? 'Started' : featuredSoldOut ? 'Sold Out' : 'Book'}
-                  </button>
-                  <Link to={`/events/${featuredEvent.id}`} className="btn-secondary">
-                    Details
-                  </Link>
-                </div>
-              </div>
+          {/* Mobile video frame (uncropped 16:9 without obscuring text) */}
+          <div className="md:hidden">
+            <div className="overflow-hidden rounded-[4px] border border-[var(--color-border)] bg-[#141414]">
+              <video
+                src={homeHeroVideo}
+                autoPlay={!reducedMotion}
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="Animated floating Eventix tickets"
+                className="aspect-video w-full object-cover"
+              />
             </div>
-          ) : !authLoading && !isAuthenticated ? (
-            <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[4px] border border-[var(--color-border)] p-6 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="text-[28px] font-bold uppercase text-[var(--color-ink)]">
-                  Sign in to view listings &amp; book seats
-                </h2>
-                <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
-                  Access upcoming concerts, sports, theatre, and conferences with real-time seat
-                  availability.
-                </p>
-              </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Link to="/login" className="btn-primary">
-                  Sign In
-                </Link>
-                <Link to="/register" className="btn-secondary">
-                  Register
-                </Link>
-              </div>
-            </div>
-          ) : null}
+          </div>
+
+          {/* Right column on tablet/desktop kept clear so the ticket animation plays unobstructed */}
+          <div className="hidden md:col-span-6 md:block" aria-hidden="true" />
         </div>
       </section>
 
@@ -284,7 +229,7 @@ export function HomePage() {
       <section
         id="events-section"
         aria-labelledby="upcoming-events-heading"
-        className="mx-auto max-w-7xl px-4 py-8 sm:px-6"
+        className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6"
       >
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -410,7 +355,27 @@ export function HomePage() {
         )}
 
         {/* Events Grid / States */}
-        {!authLoading && !isAuthenticated ? null : fetchError ? (
+        {!authLoading && !isAuthenticated ? (
+          <div className="flex flex-col items-start justify-between gap-4 rounded-[4px] border border-[var(--color-border)] p-6 sm:flex-row sm:items-center">
+            <div>
+              <h3 className="text-[24px] font-bold uppercase text-[var(--color-ink)]">
+                Sign in to view listings &amp; book seats
+              </h3>
+              <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
+                Access upcoming concerts, sports, theatre, and conferences with real-time seat
+                availability.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link to="/login" className="btn-primary">
+                Sign In
+              </Link>
+              <Link to="/register" className="btn-secondary">
+                Register
+              </Link>
+            </div>
+          </div>
+        ) : fetchError ? (
           <div
             role="alert"
             className="rounded-[4px] border border-[var(--color-danger-border)] p-6 text-center text-[16px] text-[var(--color-danger-ink)]"
