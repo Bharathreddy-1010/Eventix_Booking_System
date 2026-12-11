@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -7,7 +7,15 @@ import { useAuth } from '../hooks/useAuth';
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -18,8 +26,8 @@ export function Navbar() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center rounded-[6px] px-3 py-1.5 text-[15px] font-medium transition-colors ${
       isActive
-        ? 'bg-[#222222] text-[var(--color-ink)]'
-        : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+        ? 'bg-white/15 text-[var(--color-ink)]'
+        : 'text-white/80 hover:text-[var(--color-ink)]'
     }`;
 
   const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -28,7 +36,13 @@ export function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+    <header
+      className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ${
+        scrolled || mobileOpen
+          ? 'border-[var(--color-border)] bg-[#0d0d0d]/95'
+          : 'border-white/15 bg-transparent'
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link to="/" aria-label="Eventix home">
@@ -55,7 +69,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {isAuthenticated && user ? (
             <>
-              <span className="text-[15px] text-[var(--color-ink-secondary)]">
+              <span className="text-[15px] text-white/85">
                 {user.name}
                 {isAdmin ? ' (Admin)' : ''}
               </span>
@@ -71,7 +85,7 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="px-3 py-1.5 text-[15px] font-medium text-[var(--color-ink-secondary)] transition-colors hover:text-[var(--color-ink)]"
+                className="px-3 py-1.5 text-[15px] font-medium text-white/85 transition-colors hover:text-[var(--color-ink)]"
               >
                 Login
               </Link>
@@ -88,7 +102,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-menu"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-white/20 bg-black/40 text-[var(--color-ink)] md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

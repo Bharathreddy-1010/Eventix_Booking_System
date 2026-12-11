@@ -18,8 +18,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="relative z-20 mt-auto border-t border-[var(--color-border)] bg-[var(--color-bg)]">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 text-[15px] text-[var(--color-ink-secondary)] sm:flex-row sm:items-center sm:px-6">
+      <footer className="relative z-20 mt-auto border-t border-white/15 bg-transparent">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-6 text-[15px] text-white/80 sm:flex-row sm:items-center sm:px-6">
           <BrandLogo />
           <p>Eventix — Live Events &amp; Verified Box Office Ticketing</p>
         </div>

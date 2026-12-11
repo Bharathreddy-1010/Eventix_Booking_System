@@ -6,7 +6,9 @@ interface FullScreenBackgroundVideoProps {
 }
 
 /**
- * Renders a crisp, unblurred full-viewport background video behind page content.
+ * Renders a crisp, full-viewport background video behind page content.
+ * Slight top-left-biased overscan keeps full video quality while cropping
+ * out the bottom-right corner watermark across aspect ratios.
  */
 export function FullScreenBackgroundVideo({
   src,
@@ -26,7 +28,7 @@ export function FullScreenBackgroundVideo({
         muted
         playsInline
         preload="auto"
-        className={`h-full w-full object-cover ${objectPositionClass}`}
+        className={`h-full w-full origin-[25%_0%] scale-[1.14] object-cover ${objectPositionClass}`}
       />
     </div>
   );

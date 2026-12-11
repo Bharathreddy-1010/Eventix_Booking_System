@@ -94,7 +94,7 @@ export function AuthSplitVideo({
         playsInline
         preload="auto"
         aria-label={ariaLabel}
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200 ${
+        className={`pointer-events-none absolute inset-0 h-full w-full origin-[25%_0%] scale-[1.14] object-cover object-center transition-opacity duration-200 ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
       />
