@@ -8,7 +8,7 @@ Eventix is a full-stack Event Discovery and Ticket Booking platform built with *
 
 Eventix uses a **Dark Luxury Editorial** design system centralized in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css):
 - **Typography:** **`Playfair Display`** (upright & italic serif) for editorial headings paired with **`Inter`** (400/500/600/700) for body and UI (`16px` base).
-- **Palette:** Deep obsidian background (`#0D0D0D`), surface cards (`#141414`), warm ivory text (`#F5F3EF`), muted warm gray (`#A1A19C`), hairline borders (`#262626`), warm amber gold accents (`#F5A614`), and champagne italic accents (`#E8D29B`).
+- **Palette:** Deep obsidian background (`#0D0D0D`), surface cards (`#141414`), warm ivory text (`#F5F3EF`), muted warm gray (`#A1A19C`), hairline borders (`#262626`), Coral Orange accents (`#FF4B32`), and soft coral italic accents (`#FF8C7A`).
 - **Full-Screen Video Backgrounds:** Full-viewport crisp ticket animation (`home page .mp4`) behind the homepage and full-height concert split screen (`login page.mp4` starting at `11s`) on Login and Sign Up.
 - **Shape & Grid:** Clean `8px`–`12px` corners, `1px solid #262626` borders, single-row category text tabs (`All`, `Music`, `Sports`, `Theatre`, `Conferences`), and date-first event listing cards.
 
@@ -164,7 +164,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the screenshot checklis
 - **Antigravity (AI Coding Assistant)** — used interactively across planning, backend TDD, frontend engineering, and documentation.
 
 ### How I Used AI
-1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#F5A614`, full-screen video backgrounds) alongside the **Node.js + Express + SQLite** clean layered architecture.
+1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#FF4B32`, full-screen video backgrounds) alongside the **Node.js + Express + SQLite** clean layered architecture.
 2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first for authentication/RBAC, event CRUD/search, and atomic concurrent bookings/cancellations, committed each Red step, and then implemented the minimal repository/service/controller/route code to pass all 22 tests.
 3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl).

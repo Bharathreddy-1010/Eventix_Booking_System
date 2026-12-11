@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Eventix Design System — Editorial Dark & Warm Amber (Reference Style)
+   Eventix Design System — Editorial Dark & Coral Orange (#FF4B32)
    Shared CSS custom properties for colors, typography, spacing & borders
    ========================================================================== */
 
 :root {
-  /* Core Palette from Reference Images */
+  /* Core Palette */
   --color-bg: #0d0d0d;
   --color-surface: #141414;
   --color-surface-elevated: #1b1b1b;
@@ -17,14 +17,14 @@
 
   /* Borders */
   --color-border: #262626;
-  --color-border-strong: #44423d;
+  --color-border-strong: #453a38;
 
-  /* Brand Amber / Gold Accent */
-  --color-accent: #f5a614;
-  --color-accent-hover: #e09408;
-  --color-accent-text: #f5a614;
-  --color-accent-eyebrow: #d9a23d;
-  --color-accent-italic: #e8d29b;
+  /* Brand Coral Orange Accent */
+  --color-accent: #ff4b32;
+  --color-accent-hover: #e63b23;
+  --color-accent-text: #ff4b32;
+  --color-accent-eyebrow: #ff4b32;
+  --color-accent-italic: #ff8c7a;
   --color-on-accent: #111111;
 
   /* Semantic Status */
