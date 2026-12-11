@@ -73,14 +73,10 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
 };
 
 const FALLBACK_IMAGES: Record<EventCategory, string> = {
-  concert:
-    'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1000&q=80',
-  sports:
-    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1000&q=80',
-  theatre:
-    'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1000&q=80',
-  conference:
-    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
+  concert: '/images/covers/concert-01.jpg',
+  sports: '/images/covers/sports-01.jpg',
+  theatre: '/images/covers/theatre-01.jpg',
+  conference: '/images/covers/conference-01.jpg',
 };
 
 export function getEventImageUrl(imageUrl: string, category: EventCategory): string {

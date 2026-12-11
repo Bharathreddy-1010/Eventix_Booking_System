@@ -3,7 +3,9 @@ import { adminApi } from '../services/adminApi';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import { ModalDialog } from '../components/ModalDialog';
+import { CoverImagePicker } from '../components/CoverImagePicker';
 import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
+import { getDefaultCoverForCategory } from '../data/coverImages';
 import type { AdminStats, BookingItem, EventCategory, EventItem, EventPayload } from '../types';
 import commonAnimationVideo from '../../../animations/common animation.mp4';
 import {
@@ -84,6 +86,7 @@ export function AdminDashboardPage() {
     setFormState({
       ...EMPTY_FORM,
       event_date: toLocalDateTimeInput(defaultDate.toISOString()),
+      image_url: getDefaultCoverForCategory(EMPTY_FORM.category),
     });
     setFormError(null);
     setEventModalOpen(true);
@@ -487,9 +490,22 @@ export function AdminDashboardPage() {
               <select
                 id="evt-category"
                 value={formState.category}
-                onChange={(e) =>
-                  setFormState((s) => ({ ...s, category: e.target.value as EventCategory }))
-                }
+                onChange={(e) => {
+                  const nextCategory = e.target.value as EventCategory;
+                  setFormState((s) => {
+                    const currentIsDefault =
+                      !s.image_url ||
+                      s.image_url === getDefaultCoverForCategory(s.category);
+                    return {
+                      ...s,
+                      category: nextCategory,
+                      image_url:
+                        !editingEvent && currentIsDefault
+                          ? getDefaultCoverForCategory(nextCategory)
+                          : s.image_url,
+                    };
+                  });
+                }}
                 className="input-editorial"
               >
                 <option value="concert">Music</option>
@@ -597,22 +613,10 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="evt-image"
-              className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
-            >
-              Cover Image URL (optional)
-            </label>
-            <input
-              id="evt-image"
-              type="url"
-              value={formState.image_url || ''}
-              onChange={(e) => setFormState((s) => ({ ...s, image_url: e.target.value }))}
-              placeholder="https://images.unsplash.com/..."
-              className="input-editorial"
-            />
-          </div>
+          <CoverImagePicker
+            value={formState.image_url || ''}
+            onChange={(url) => setFormState((s) => ({ ...s, image_url: url }))}
+          />
 
           <div>
             <label

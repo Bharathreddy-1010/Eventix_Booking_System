@@ -80,7 +80,7 @@ export function ModalDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-ink)]`}
+      className={`m-auto max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto ${maxWidthClass} rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-ink)]`}
     >
       <div className="p-6">
         <div className="mb-4 flex items-start justify-between gap-4 border-b border-[var(--color-border)] pb-4">
