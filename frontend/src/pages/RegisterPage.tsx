@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage } from '../services/api';
 
@@ -31,11 +31,11 @@ export function RegisterPage() {
 
   return (
     <section className="mx-auto max-w-md px-4 py-12 sm:py-16">
-      <div className="glass-panel-strong rounded-3xl p-6 sm:p-8">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Create your account</h1>
-          <p className="mt-1.5 text-sm text-[var(--color-ink-muted)]">
-            Book concerts, sports, theatre, and conferences in seconds.
+      <div className="box-card p-6 sm:p-8">
+        <div className="mb-6 border-b border-[var(--color-border)] pb-4">
+          <h1 className="text-[36px] font-bold uppercase tracking-tight">Create Your Account</h1>
+          <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
+            Register to discover events and reserve tickets.
           </p>
         </div>
 
@@ -43,7 +43,7 @@ export function RegisterPage() {
           <div>
             <label
               htmlFor="register-name"
-              className="mb-1.5 block text-sm font-semibold text-[var(--color-ink-primary)]"
+              className="mb-1.5 block text-[16px] font-medium text-[var(--color-ink)]"
             >
               Full name
             </label>
@@ -57,14 +57,14 @@ export function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Aarav Sharma"
-              className="input-fresh"
+              className="input-editorial"
             />
           </div>
 
           <div>
             <label
               htmlFor="register-email"
-              className="mb-1.5 block text-sm font-semibold text-[var(--color-ink-primary)]"
+              className="mb-1.5 block text-[16px] font-medium text-[var(--color-ink)]"
             >
               Email address
             </label>
@@ -80,18 +80,21 @@ export function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="aarav@example.com"
-              className="input-fresh"
+              className="input-editorial"
             />
           </div>
 
           <div>
             <label
               htmlFor="register-password"
-              className="mb-1.5 block text-sm font-semibold text-[var(--color-ink-primary)]"
+              className="mb-1 block text-[16px] font-medium text-[var(--color-ink)]"
             >
               Password
             </label>
-            <p id="register-password-hint" className="mb-1.5 text-xs text-[var(--color-ink-muted)]">
+            <p
+              id="register-password-hint"
+              className="mb-1.5 text-[14px] text-[var(--color-ink-secondary)]"
+            >
               At least 6 characters.
             </p>
             <div className="relative">
@@ -106,14 +109,14 @@ export function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a secure password"
-                className="input-fresh pr-12"
+                className="input-editorial pr-12"
               />
               <button
                 type="button"
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--color-ink-muted)] transition hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink-primary)]"
+                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[4px] text-[var(--color-ink-secondary)] transition-colors hover:text-[var(--color-ink)]"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -127,24 +130,20 @@ export function RegisterPage() {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-sm font-medium text-[var(--color-danger-ink)]"
+              className="rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
             >
               {error}
             </div>
           )}
 
-          <button type="submit" disabled={isSubmitting} className="btn-primary w-full rounded-xl">
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
+          <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
             {isSubmitting ? 'Creating account...' : 'Create Account'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[var(--color-ink-muted)]">
+        <p className="mt-6 text-[16px] text-[var(--color-ink-secondary)]">
           Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-[var(--color-accent-text)] hover:underline"
-          >
+          <Link to="/login" className="editorial-link">
             Sign in
           </Link>
         </p>

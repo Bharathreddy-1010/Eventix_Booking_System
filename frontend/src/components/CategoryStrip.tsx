@@ -1,18 +1,14 @@
-import { Drama, Music, Trophy, Users } from 'lucide-react';
-import type { EventCategory } from '../types';
-
-interface CategoryItem {
-  id: EventCategory;
+interface CategoryTab {
+  id: string;
   label: string;
-  subtitle: string;
-  icon: typeof Music;
 }
 
-const CATEGORIES: CategoryItem[] = [
-  { id: 'concert', label: 'Music', subtitle: 'Live Concerts & Festivals', icon: Music },
-  { id: 'sports', label: 'Sports', subtitle: 'Stadium Matches & Derbies', icon: Trophy },
-  { id: 'theatre', label: 'Theatre', subtitle: 'Drama, Stage & Classics', icon: Drama },
-  { id: 'conference', label: 'Conferences', subtitle: 'Tech, Design & Summits', icon: Users },
+const CATEGORY_TABS: CategoryTab[] = [
+  { id: 'all', label: 'All' },
+  { id: 'concert', label: 'Music' },
+  { id: 'sports', label: 'Sports' },
+  { id: 'theatre', label: 'Theatre' },
+  { id: 'conference', label: 'Conferences' },
 ];
 
 interface CategoryStripProps {
@@ -22,64 +18,31 @@ interface CategoryStripProps {
 
 export function CategoryStrip({ activeCategory, onSelectCategory }: CategoryStripProps) {
   return (
-    <section aria-labelledby="popular-categories-heading" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h2
-            id="popular-categories-heading"
-            className="text-xl font-bold tracking-tight sm:text-2xl"
-          >
-            Popular Categories
-          </h2>
-          <p className="mt-0.5 text-sm text-[var(--color-ink-muted)]">
-            Jump straight into your favourite live experiences
-          </p>
-        </div>
-
-        {activeCategory !== 'all' && (
-          <button
-            type="button"
-            onClick={() => onSelectCategory('all')}
-            className="text-sm font-semibold text-[var(--color-accent-text)] transition hover:underline"
-          >
-            View All →
-          </button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-5">
-        {CATEGORIES.map((cat) => {
-          const Icon = cat.icon;
-          const isSelected = activeCategory === cat.id;
+    <section
+      aria-label="Event categories"
+      className="mx-auto max-w-7xl px-4 pt-6 sm:px-6"
+    >
+      <div
+        role="tablist"
+        aria-label="Filter events by category"
+        className="flex items-center gap-6 overflow-x-auto border-b border-[var(--color-border)]"
+      >
+        {CATEGORY_TABS.map((tab) => {
+          const isSelected = activeCategory === tab.id;
           return (
             <button
-              key={cat.id}
+              key={tab.id}
               type="button"
-              onClick={() => onSelectCategory(isSelected ? 'all' : cat.id)}
-              aria-pressed={isSelected}
-              className={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-5 text-center transition duration-200 ${
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => onSelectCategory(tab.id)}
+              className={`shrink-0 cursor-pointer border-b-2 py-3 text-[16px] transition-colors ${
                 isSelected
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-md'
-                  : 'glass-panel hover:-translate-y-1 hover:border-[rgba(255,110,46,0.35)] hover:bg-white'
+                  ? 'border-[var(--color-accent)] font-semibold text-[var(--color-accent)]'
+                  : 'border-transparent font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
-              <span
-                className={`flex h-12 w-12 items-center justify-center rounded-xl transition ${
-                  isSelected
-                    ? 'bg-[var(--color-accent)] text-white shadow-sm'
-                    : 'bg-[var(--color-bg-subtle)] text-[var(--color-ink-primary)] group-hover:bg-[var(--color-accent-soft)] group-hover:text-[var(--color-accent-text)]'
-                }`}
-              >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <div className="text-sm font-bold text-[var(--color-ink-primary)] sm:text-base">
-                  {cat.label}
-                </div>
-                <div className="mt-0.5 hidden text-xs text-[var(--color-ink-muted)] sm:block">
-                  {cat.subtitle}
-                </div>
-              </div>
+              {tab.label}
             </button>
           );
         })}

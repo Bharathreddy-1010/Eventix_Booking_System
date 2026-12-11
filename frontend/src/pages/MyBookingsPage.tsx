@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
 import { bookingApi } from '../services/bookingApi';
 import { getErrorMessage } from '../services/api';
 import { ModalDialog } from '../components/ModalDialog';
@@ -9,6 +8,9 @@ import {
   CATEGORY_LABELS,
   formatCurrency,
   formatDateTimeFull,
+  formatEventDay,
+  formatEventMonth,
+  formatEventTime,
   getEventImageUrl,
   isPastEvent,
 } from '../utils/formatters';
@@ -59,16 +61,16 @@ export function MyBookingsPage() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
         <div>
-          <h1 className="text-3xl font-extrabold">My Bookings</h1>
-          <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Manage your confirmed passes and cancel upcoming bookings before they start.
+          <h1 className="text-[40px] font-bold uppercase tracking-tight">My Bookings</h1>
+          <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
+            Confirmed tickets and cancellation history.
           </p>
         </div>
-        <Link to="/" className="btn-secondary rounded-xl">
-          Browse More Events
+        <Link to="/" className="btn-secondary">
+          Browse Events
         </Link>
       </div>
 
@@ -76,7 +78,7 @@ export function MyBookingsPage() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-6 rounded-2xl border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-5 py-3.5 text-sm font-medium text-[var(--color-success-ink)]"
+          className="mb-6 rounded-[4px] border border-[var(--color-success-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-success-ink)]"
         >
           {statusNotice}
         </div>
@@ -85,7 +87,7 @@ export function MyBookingsPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-2xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-5 py-3.5 text-sm font-medium text-[var(--color-danger-ink)]"
+          className="mb-6 rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
         >
           {error}
         </div>
@@ -94,19 +96,19 @@ export function MyBookingsPage() {
       {loading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((idx) => (
-            <div key={idx} className="h-36 animate-pulse rounded-2xl bg-white/80" />
+            <div
+              key={idx}
+              className="h-36 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
+            />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="glass-panel-strong rounded-3xl p-12 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-            <Ticket className="h-7 w-7" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 text-xl font-bold">No bookings yet</h2>
-          <p className="mt-1.5 text-sm text-[var(--color-ink-muted)]">
-            Once you book tickets for an event, your passes will appear right here.
+        <div className="rounded-[4px] border border-[var(--color-border)] p-12 text-center">
+          <h2 className="text-[28px] font-bold uppercase">No bookings yet</h2>
+          <p className="mt-2 text-[16px] text-[var(--color-ink-secondary)]">
+            Once you reserve tickets for an event, your passes will appear here.
           </p>
-          <Link to="/" className="btn-primary mt-6 rounded-xl">
+          <Link to="/" className="btn-primary mt-6">
             Discover Events
           </Link>
         </div>
@@ -120,63 +122,77 @@ export function MyBookingsPage() {
             return (
               <li
                 key={booking.id}
-                className="fresh-card flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:items-center"
+                className="box-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6"
               >
                 <img
                   src={getEventImageUrl(booking.event.image_url, booking.event.category)}
                   alt={booking.event.name}
-                  className="h-32 w-full shrink-0 rounded-2xl object-cover sm:h-28 sm:w-44"
+                  className="h-36 w-full shrink-0 rounded-[4px] border border-[var(--color-border)] object-cover sm:h-28 sm:w-44"
                 />
 
-                <div className="flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
-                        isCancelled
-                          ? 'bg-[var(--color-danger-bg)] text-[var(--color-danger-ink)]'
-                          : 'bg-[var(--color-success-bg)] text-[var(--color-success-ink)]'
-                      }`}
+                <div className="flex flex-1 items-start gap-4">
+                  <div className="w-12 shrink-0 border-r border-[var(--color-border)] pr-3 text-center">
+                    <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
+                      {formatEventMonth(booking.event.event_date)}
+                    </div>
+                    <div
+                      className="mt-0.5 text-[30px] font-bold leading-none text-[var(--color-ink)]"
+                      style={{ fontFamily: 'var(--font-display)' }}
                     >
-                      {booking.status}
-                    </span>
-                    <span className="rounded-full bg-[var(--color-bg-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-ink-secondary)]">
-                      {CATEGORY_LABELS[booking.event.category]}
-                    </span>
-                    <span className="text-xs text-[var(--color-ink-muted)]">
-                      Booking #{booking.id}
-                    </span>
+                      {formatEventDay(booking.event.event_date)}
+                    </div>
                   </div>
 
-                  <h2 className="text-lg font-bold">
-                    <Link
-                      to={`/events/${booking.event_id}`}
-                      className="hover:text-[var(--color-accent-text)]"
-                    >
-                      {booking.event.name}
-                    </Link>
-                  </h2>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[14px]">
+                      <span
+                        className={`font-semibold uppercase tracking-wider ${
+                          isCancelled
+                            ? 'text-[var(--color-danger-ink)]'
+                            : 'text-[var(--color-success-ink)]'
+                        }`}
+                      >
+                        {booking.status}
+                      </span>
+                      <span className="text-[var(--color-ink-secondary)]" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-[var(--color-ink-secondary)]">
+                        {CATEGORY_LABELS[booking.event.category]}
+                      </span>
+                      <span className="text-[var(--color-ink-secondary)]" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-[var(--color-ink-secondary)]">#{booking.id}</span>
+                    </div>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-ink-muted)] sm:text-sm">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-[var(--color-accent)]" aria-hidden="true" />
-                      {formatDateTimeFull(booking.event.event_date)}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-[var(--color-accent)]" aria-hidden="true" />
-                      {booking.event.venue}
-                    </span>
+                    <h2 className="text-[22px] font-bold leading-tight">
+                      <Link
+                        to={`/events/${booking.event_id}`}
+                        className="hover:underline underline-offset-2"
+                      >
+                        {booking.event.name}
+                      </Link>
+                    </h2>
+
+                    <p className="text-[16px] text-[var(--color-ink-secondary)]">
+                      {booking.event.venue} · {formatEventTime(booking.event.event_date)}
+                    </p>
+
+                    <p className="text-[14px] text-[var(--color-ink-secondary)]">
+                      Booked {formatDateTimeFull(booking.booking_date)} · {booking.tickets} ×{' '}
+                      {formatCurrency(booking.ticket_price_at_booking)}
+                    </p>
                   </div>
-
-                  <p className="text-xs text-[var(--color-ink-muted)]">
-                    Booked on {formatDateTimeFull(booking.booking_date)} •{' '}
-                    {booking.tickets} × {formatCurrency(booking.ticket_price_at_booking)}
-                  </p>
                 </div>
 
-                <div className="flex flex-row items-center justify-between gap-4 border-t border-[var(--color-border-subtle)] pt-4 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                <div className="flex flex-row items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                   <div className="sm:text-right">
-                    <div className="text-xs text-[var(--color-ink-muted)]">Total</div>
-                    <div className="text-xl font-extrabold text-[var(--color-ink-primary)]">
+                    <div className="text-[14px] text-[var(--color-ink-secondary)]">Total</div>
+                    <div
+                      className="text-[28px] font-bold leading-none text-[var(--color-ink)]"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
                       {formatCurrency(booking.total_price)}
                     </div>
                   </div>
@@ -185,13 +201,12 @@ export function MyBookingsPage() {
                     <button
                       type="button"
                       onClick={() => setCancelTarget(booking)}
-                      className="btn-secondary min-h-[40px] rounded-xl border-[var(--color-danger-border)] text-[var(--color-danger-ink)] hover:bg-[var(--color-danger-bg)]"
+                      className="btn-secondary min-h-[40px] border-[var(--color-danger-border)] text-[var(--color-danger-ink)] hover:border-[var(--color-danger-ink)]"
                     >
-                      <XCircle className="h-4 w-4" aria-hidden="true" />
                       Cancel Booking
                     </button>
                   ) : (
-                    <span className="text-xs font-medium text-[var(--color-ink-muted)]">
+                    <span className="text-[14px] font-medium text-[var(--color-ink-secondary)]">
                       {isCancelled ? 'Seats restored' : 'Event started'}
                     </span>
                   )}
@@ -205,20 +220,20 @@ export function MyBookingsPage() {
       <ModalDialog
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
-        title="Cancel this booking?"
+        title="Cancel This Booking?"
         subtitle={cancelTarget ? `${cancelTarget.event.name} (${cancelTarget.tickets} tickets)` : ''}
       >
-        <p className="text-sm text-[var(--color-ink-secondary)]">
-          Cancelling will immediately mark booking #{cancelTarget?.id} as cancelled and return{' '}
-          <strong>{cancelTarget?.tickets}</strong> seat(s) back to the event inventory. This action
-          cannot be undone.
+        <p className="text-[16px] text-[var(--color-ink-secondary)]">
+          Cancelling marks booking #{cancelTarget?.id} as cancelled and returns{' '}
+          <strong className="text-[var(--color-ink)]">{cancelTarget?.tickets}</strong> seat(s) to
+          event inventory.
         </p>
-        <div className="mt-6 flex gap-3">
+        <div className="mt-6 flex gap-2">
           <button
             type="button"
             autoFocus
             onClick={() => setCancelTarget(null)}
-            className="btn-secondary flex-1 rounded-xl"
+            className="btn-secondary flex-1"
           >
             Keep Booking
           </button>
@@ -226,7 +241,7 @@ export function MyBookingsPage() {
             type="button"
             disabled={cancelling}
             onClick={handleConfirmCancel}
-            className="btn-primary flex-1 rounded-xl bg-[var(--color-danger-ink)] hover:bg-red-800"
+            className="btn-primary flex-1"
           >
             {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
           </button>

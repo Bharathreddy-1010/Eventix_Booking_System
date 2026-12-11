@@ -1,15 +1,16 @@
 # Eventix — Full-Stack Event Ticket Booking System
 
-Eventix is a full-stack Event Discovery and Ticket Booking platform built with **React, TypeScript, Tailwind CSS, Three.js, GSAP + ScrollTrigger, Lenis**, and a **Node.js + Express + persistent SQLite** REST API following **Test-Driven Development (TDD)**.
+Eventix is a full-stack Event Discovery and Ticket Booking platform built with **React, TypeScript, Tailwind CSS, GSAP + ScrollTrigger, Lenis**, and a **Node.js + Express + persistent SQLite** REST API following **Test-Driven Development (TDD)**.
 
 ---
 
 ## Visual Design Direction
 
-Eventix implements the **Clean & Fresh** aesthetic paired with **Minimal Glassmorphism**:
-- **Palette:** Crisp off-white canvas (`#F7F8FA`), pure card surfaces (`#FFFFFF`), slate charcoal ink (`#1C222D` / `#3D4552`), and vibrant coral-orange accents (`#FF6E2E`) centralized in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css).
-- **Minimal Glassmorphism:** Translucent frosted-glass sticky navigation, search bar, filter drawer, category overlays, and native `<dialog>` modals (`backdrop-filter: blur`).
-- **3D & Motion:** Interactive Three.js dual-ticket 3D hero scene ([`frontend/src/three/HeroTicketScene.tsx`](frontend/src/three/HeroTicketScene.tsx)) with pointer parallax, capped DPR, WebGL fallback, and `prefers-reduced-motion` compliance, plus Lenis smooth scrolling synchronized with GSAP & ScrollTrigger.
+Eventix uses an **Editorial Box-Office & Printed Gig-Poster** design system centralized in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css):
+- **Typography:** **`Barlow Condensed` (700)** for headings and prominent calendar dates paired with **`IBM Plex Sans` (400/500/600)** for body and UI (`16px` base).
+- **Palette:** Pure white background (`#FFFFFF`), primary ink (`#141414`), secondary text (`#5C5C5C`), hairline borders (`#DADADA`), and crimson box-office accent (`#C8102E`) reserved exclusively for primary buttons, links, and active states.
+- **Shape & Grid:** Sharp `4px` corner radius, `1px solid` borders with zero box shadows, gradients, or glassmorphism, built on an `8px` spacing grid.
+- **Layout:** Full-width solid navbar with underlined active link, featured upcoming event hero with rectangular search, single-row category text tabs (`All`, `Music`, `Sports`, `Theatre`, `Conferences`), and date-first event listing cards.
 
 ---
 
@@ -18,8 +19,7 @@ Eventix implements the **Clean & Fresh** aesthetic paired with **Minimal Glassmo
 ### Frontend
 - **React 19** + **Vite 6** + **TypeScript**
 - **Tailwind CSS v4** + centralized CSS Design Tokens
-- **Three.js** (3D hero ticket experience)
-- **GSAP + ScrollTrigger** & **Lenis** (choreographed entrances & smooth scroll)
+- **GSAP + ScrollTrigger** & **Lenis** (smooth scroll orchestration)
 - **React Router v7**, **Axios**, **Lucide React**
 
 ### Backend
@@ -58,7 +58,6 @@ Eventix/
 │   │   ├── pages/           # Home, EventDetails, Login, Register, MyBookings, AdminDashboard
 │   │   ├── services/        # Axios client & modular API clients
 │   │   ├── styles/          # Design tokens & Tailwind entry
-│   │   ├── three/           # Three.js HeroTicketScene
 │   │   └── types/           # Shared TypeScript interfaces
 │   └── .env.example
 ├── prompts/                 # Complete unedited AI session transcript
@@ -165,9 +164,9 @@ See [`screenshots/README.md`](screenshots/README.md) for the screenshot checklis
 - **Antigravity (AI Coding Assistant)** — used interactively across planning, backend TDD, frontend engineering, and documentation.
 
 ### How I Used AI
-1. **Design & Architecture Alignment:** Analyzed the 6 visual concepts in the reference sheet and scoped the **Clean & Fresh + Minimal Glassmorphism** design system alongside the **Node.js + Express + SQLite** clean layered architecture.
+1. **Design & Architecture Alignment:** Analyzed the reference layouts and later refined the UI into a bold, editorial box-office & gig-poster design system (`Barlow Condensed` + `IBM Plex Sans`, `#FFFFFF` / `#141414` / `#DADADA` / `#C8102E`, `4px` corners, `8px` grid) alongside the **Node.js + Express + SQLite** clean layered architecture.
 2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first for authentication/RBAC, event CRUD/search, and atomic concurrent bookings/cancellations, committed each Red step, and then implemented the minimal repository/service/controller/route code to pass all 22 tests.
-3. **Frontend & Creative Engineering:** Built the centralized design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), interactive Three.js 3D ticket showcase with full disposal/reduced-motion fallbacks, and Lenis + GSAP ScrollTrigger orchestration.
+3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl).
 
 ### Reflection on AI Impact

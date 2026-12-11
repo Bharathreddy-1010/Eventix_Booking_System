@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LogIn, Sparkles } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage } from '../services/api';
 
@@ -42,15 +42,11 @@ export function LoginPage() {
 
   return (
     <section className="mx-auto max-w-md px-4 py-12 sm:py-16">
-      <div className="glass-panel-strong rounded-3xl p-6 sm:p-8">
-        <div className="mb-6 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-text)]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Welcome back
-          </span>
-          <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">Sign in to Eventix</h1>
-          <p className="mt-1.5 text-sm text-[var(--color-ink-muted)]">
-            Access upcoming events, instant bookings, and your tickets.
+      <div className="box-card p-6 sm:p-8">
+        <div className="mb-6 border-b border-[var(--color-border)] pb-4">
+          <h1 className="text-[36px] font-bold uppercase tracking-tight">Sign In to Eventix</h1>
+          <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">
+            Access upcoming events, bookings, and passes.
           </p>
         </div>
 
@@ -58,7 +54,7 @@ export function LoginPage() {
           <div>
             <label
               htmlFor="login-email"
-              className="mb-1.5 block text-sm font-semibold text-[var(--color-ink-primary)]"
+              className="mb-1.5 block text-[16px] font-medium text-[var(--color-ink)]"
             >
               Email address
             </label>
@@ -74,14 +70,14 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="input-fresh"
+              className="input-editorial"
             />
           </div>
 
           <div>
             <label
               htmlFor="login-password"
-              className="mb-1.5 block text-sm font-semibold text-[var(--color-ink-primary)]"
+              className="mb-1.5 block text-[16px] font-medium text-[var(--color-ink)]"
             >
               Password
             </label>
@@ -95,14 +91,14 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="input-fresh pr-12"
+                className="input-editorial pr-12"
               />
               <button
                 type="button"
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--color-ink-muted)] transition hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink-primary)]"
+                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[4px] text-[var(--color-ink-secondary)] transition-colors hover:text-[var(--color-ink)]"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -116,46 +112,42 @@ export function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-sm font-medium text-[var(--color-danger-ink)]"
+              className="rounded-[4px] border border-[var(--color-danger-border)] px-4 py-3 text-[16px] font-medium text-[var(--color-danger-ink)]"
             >
               {error}
             </div>
           )}
 
-          <button type="submit" disabled={isSubmitting} className="btn-primary w-full rounded-xl">
-            <LogIn className="h-4 w-4" aria-hidden="true" />
+          <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
             {isSubmitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <div className="mt-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)] p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-            Quick Demo Accounts
+        <div className="mt-6 border-t border-[var(--color-border)] pt-4">
+          <p className="text-[14px] font-medium uppercase tracking-wider text-[var(--color-ink-secondary)]">
+            Demo Accounts
           </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => fillDemo('demo@eventix.com', 'EventixUser123!')}
-              className="btn-secondary min-h-[38px] rounded-xl px-3 py-1.5 text-xs"
+              className="btn-secondary min-h-[40px]"
             >
               Demo User
             </button>
             <button
               type="button"
               onClick={() => fillDemo('admin@eventix.com', 'Admin@Eventix2026')}
-              className="btn-secondary min-h-[38px] rounded-xl px-3 py-1.5 text-xs"
+              className="btn-secondary min-h-[40px]"
             >
               Demo Admin
             </button>
           </div>
         </div>
 
-        <p className="mt-6 text-center text-sm text-[var(--color-ink-muted)]">
+        <p className="mt-6 text-[16px] text-[var(--color-ink-secondary)]">
           New to Eventix?{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-[var(--color-accent-text)] hover:underline"
-          >
+          <Link to="/register" className="editorial-link">
             Create an account
           </Link>
         </p>

@@ -19,6 +19,24 @@ export function formatEventDate(isoDate: string): string {
   }).format(date);
 }
 
+export function formatEventMonth(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    month: 'short',
+  })
+    .format(date)
+    .toUpperCase();
+}
+
+export function formatEventDay(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+  }).format(date);
+}
+
 export function formatEventTime(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
@@ -48,7 +66,7 @@ export function isPastEvent(isoDate: string): boolean {
 }
 
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
-  concert: 'Concerts',
+  concert: 'Music',
   sports: 'Sports',
   theatre: 'Theatre',
   conference: 'Conferences',

@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  MapPin,
-  ShieldCheck,
-  Ticket,
-  Users,
-} from 'lucide-react';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import { BookingModal } from '../components/BookingModal';
@@ -17,6 +8,8 @@ import {
   CATEGORY_LABELS,
   formatCurrency,
   formatEventDate,
+  formatEventDay,
+  formatEventMonth,
   formatEventTime,
   getEventImageUrl,
   isPastEvent,
@@ -54,8 +47,8 @@ export function EventDetailsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="h-[420px] animate-pulse rounded-3xl bg-white/80" />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="h-[420px] rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface-muted)]" />
       </div>
     );
   }
@@ -63,13 +56,12 @@ export function EventDetailsPage() {
   if (error || !event) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <div className="glass-panel-strong rounded-3xl p-10">
-          <h1 className="text-2xl font-bold">Event Unavailable</h1>
-          <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
+        <div className="rounded-[4px] border border-[var(--color-border)] p-8">
+          <h1 className="text-[32px] font-bold uppercase">Event Unavailable</h1>
+          <p className="mt-2 text-[16px] text-[var(--color-ink-secondary)]">
             {error || 'We could not find the requested event.'}
           </p>
-          <Link to="/" className="btn-primary mt-6 rounded-xl">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <Link to="/" className="btn-primary mt-6">
             Back to Events
           </Link>
         </div>
@@ -80,11 +72,7 @@ export function EventDetailsPage() {
   const soldOut = event.seats_available <= 0;
   const started = isPastEvent(event.event_date);
   const disabled = soldOut || started;
-  const totalSeats = Math.max(event.total_seats, event.seats_available, 1);
-  const soldPercent = Math.min(
-    100,
-    Math.round(((totalSeats - event.seats_available) / totalSeats) * 100)
-  );
+  const lowSeats = !soldOut && !started && event.seats_available < 100;
 
   const handleBookingSuccess = (booking: BookingItem) => {
     setEvent((prev) =>
@@ -101,101 +89,95 @@ export function EventDetailsPage() {
     <article className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <Link
         to="/"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-ink-secondary)] transition hover:text-[var(--color-accent-text)]"
+        className="editorial-link mb-6 inline-block text-[16px]"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to all events
+        ← Back to all events
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-white shadow-lg">
+          <div className="overflow-hidden rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
             <img
               src={getEventImageUrl(event.image_url, event.category)}
               alt={`${event.name} at ${event.venue}`}
               className="aspect-[16/10] w-full object-cover"
             />
-            <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-              <span className="glass-panel-strong rounded-full px-3.5 py-1 text-xs font-bold text-[var(--color-ink-primary)]">
-                {CATEGORY_LABELS[event.category]}
-              </span>
-              <span className="rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                {event.event_code}
-              </span>
-            </div>
           </div>
 
-          <div className="mt-8 rounded-3xl border border-[var(--color-border-subtle)] bg-white p-6 shadow-xs sm:p-8">
-            <h2 className="text-xl font-bold">About this Event</h2>
-            <p className="mt-3 leading-relaxed text-[var(--color-ink-secondary)]">
+          <div className="mt-6 rounded-[4px] border border-[var(--color-border)] p-6">
+            <h2 className="text-[24px] font-bold uppercase tracking-tight">About This Event</h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-[var(--color-ink-secondary)]">
               {event.description ||
-                'Join fellow attendees for an extraordinary live experience hosted at one of the premier venues in town.'}
+                'Join fellow attendees for a live performance hosted at one of the premier venues in town.'}
             </p>
           </div>
         </div>
 
         <aside className="lg:col-span-5">
-          <div className="glass-panel-strong sticky top-24 rounded-3xl p-6 sm:p-8">
-            <h1 className="text-2xl font-extrabold sm:text-3xl">{event.name}</h1>
-
-            <div className="mt-5 space-y-3.5 text-sm text-[var(--color-ink-secondary)]">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-                  <Calendar className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="text-xs text-[var(--color-ink-muted)]">Date</div>
-                  <div className="font-semibold text-[var(--color-ink-primary)]">
-                    {formatEventDate(event.event_date)}
-                  </div>
+          <div className="sticky top-20 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+            <div className="flex items-start gap-4 border-b border-[var(--color-border)] pb-4">
+              <div className="w-14 shrink-0 border-r border-[var(--color-border)] pr-3 text-center">
+                <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-ink-secondary)]">
+                  {formatEventMonth(event.event_date)}
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-bg-subtle)] text-[var(--color-ink-primary)]">
-                  <Clock className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="text-xs text-[var(--color-ink-muted)]">Doors Open</div>
-                  <div className="font-semibold text-[var(--color-ink-primary)]">
-                    {formatEventTime(event.event_date)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-bg-subtle)] text-[var(--color-ink-primary)]">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="text-xs text-[var(--color-ink-muted)]">Venue</div>
-                  <div className="font-semibold text-[var(--color-ink-primary)]">{event.venue}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-[var(--color-border-subtle)] bg-white/80 p-4">
-              <div className="flex items-center justify-between text-sm">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-ink-secondary)]">
-                  <Users className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
-                  Seat Availability
-                </span>
-                <span className="font-bold text-[var(--color-ink-primary)]">
-                  {event.seats_available} / {totalSeats} left
-                </span>
-              </div>
-              <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--color-bg-subtle)]">
                 <div
-                  className="h-full rounded-full bg-[var(--color-accent)] transition-all duration-300"
-                  style={{ width: `${Math.max(4, 100 - soldPercent)}%` }}
-                />
+                  className="mt-0.5 text-[36px] font-bold leading-none text-[var(--color-ink)]"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {formatEventDay(event.event_date)}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[14px] font-medium uppercase tracking-wider text-[var(--color-ink-secondary)]">
+                  {CATEGORY_LABELS[event.category]} · {event.event_code}
+                </p>
+                <h1 className="mt-1 text-[32px] font-bold uppercase leading-[1.02] text-[var(--color-ink)] sm:text-[38px]">
+                  {event.name}
+                </h1>
               </div>
             </div>
 
-            <div className="mt-6 flex items-baseline justify-between border-t border-[var(--color-border-subtle)] pt-5">
+            <dl className="mt-4 space-y-3 text-[16px]">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--color-ink-secondary)]">Date</dt>
+                <dd className="text-right font-medium text-[var(--color-ink)]">
+                  {formatEventDate(event.event_date)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--color-ink-secondary)]">Time</dt>
+                <dd className="text-right font-medium text-[var(--color-ink)]">
+                  {formatEventTime(event.event_date)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--color-ink-secondary)]">Venue</dt>
+                <dd className="text-right font-medium text-[var(--color-ink)]">{event.venue}</dd>
+              </div>
+              {lowSeats && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--color-ink-secondary)]">Availability</dt>
+                  <dd className="text-right font-semibold text-[var(--color-accent)]">
+                    {event.seats_available} seats left
+                  </dd>
+                </div>
+              )}
+              {soldOut && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--color-ink-secondary)]">Availability</dt>
+                  <dd className="text-right font-semibold text-[var(--color-accent)]">Sold out</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-4">
               <div>
-                <div className="text-xs text-[var(--color-ink-muted)]">Ticket Price</div>
-                <div className="text-3xl font-extrabold text-[var(--color-accent-text)]">
+                <div className="text-[14px] text-[var(--color-ink-secondary)]">Ticket Price</div>
+                <div
+                  className="text-[36px] font-bold leading-none text-[var(--color-ink)]"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
                   {formatCurrency(event.ticket_price)}
                 </div>
               </div>
@@ -203,17 +185,11 @@ export function EventDetailsPage() {
                 type="button"
                 disabled={disabled}
                 onClick={() => setBookingOpen(true)}
-                className="btn-primary rounded-xl px-6 py-3"
+                className="btn-primary px-6 py-3"
               >
-                <Ticket className="h-4 w-4" aria-hidden="true" />
-                {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book Tickets'}
+                {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book'}
               </button>
             </div>
-
-            <p className="mt-4 flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
-              <ShieldCheck className="h-4 w-4 text-[var(--color-success-ink)]" aria-hidden="true" />
-              Instant confirmation • Free cancellation before event start
-            </p>
           </div>
         </aside>
       </div>

@@ -40,7 +40,6 @@ export function ModalDialog({
       onClose();
     };
 
-    // Light-dismiss fallback when closedby="any" is unsupported (e.g., Safari)
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
@@ -81,23 +80,23 @@ export function ModalDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className={`glass-panel-strong m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-3xl border border-[var(--color-glass-border)] p-0 text-[var(--color-ink-primary)] shadow-2xl`}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] p-0 text-[var(--color-ink)]`}
     >
-      <div className="p-6 sm:p-7">
-        <div className="mb-5 flex items-start justify-between gap-4">
+      <div className="p-6">
+        <div className="mb-4 flex items-start justify-between gap-4 border-b border-[var(--color-border)] pb-4">
           <div>
-            <h1 id={titleId} className="text-xl font-bold tracking-tight">
+            <h1 id={titleId} className="text-2xl font-bold uppercase tracking-tight">
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-1 text-sm text-[var(--color-ink-muted)]">{subtitle}</p>
+              <p className="mt-1 text-[16px] text-[var(--color-ink-secondary)]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close dialog"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-white/80 text-[var(--color-ink-secondary)] transition hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink-primary)]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
