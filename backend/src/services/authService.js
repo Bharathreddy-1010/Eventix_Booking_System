@@ -8,6 +8,34 @@ import {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SALT_ROUNDS = 10;
+const MIN_NAME_LENGTH = 2;
+const MIN_PASSWORD_LENGTH = 6;
+
+function normalizeEmail(rawEmail) {
+  return typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+}
+
+function isValidEmail(email) {
+  return EMAIL_REGEX.test(email) && !email.includes('..');
+}
+
+function validateRegistrationInput({ name, email, password }) {
+  const cleanName = typeof name === 'string' ? name.trim() : '';
+  const cleanEmail = normalizeEmail(email);
+  const rawPassword = typeof password === 'string' ? password : '';
+
+  if (cleanName.length < MIN_NAME_LENGTH) {
+    throw new BadRequestError(`Name must be at least ${MIN_NAME_LENGTH} characters long`);
+  }
+  if (!isValidEmail(cleanEmail)) {
+    throw new BadRequestError('Please provide a valid email address');
+  }
+  if (!rawPassword.trim() || rawPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new BadRequestError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long`);
+  }
+
+  return { cleanName, cleanEmail, rawPassword };
+}
 
 export function createAuthService({ userRepository, config }) {
   function signToken(user) {
@@ -33,20 +61,8 @@ export function createAuthService({ userRepository, config }) {
   }
 
   return {
-    register({ name, email, password }) {
-      const cleanName = typeof name === 'string' ? name.trim() : '';
-      const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-      const rawPassword = typeof password === 'string' ? password : '';
-
-      if (!cleanName || cleanName.length < 2) {
-        throw new BadRequestError('Name must be at least 2 characters long');
-      }
-      if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.includes('..')) {
-        throw new BadRequestError('Please provide a valid email address');
-      }
-      if (!rawPassword.trim() || rawPassword.length < 6) {
-        throw new BadRequestError('Password must be at least 6 characters long');
-      }
+    register(payload = {}) {
+      const { cleanName, cleanEmail, rawPassword } = validateRegistrationInput(payload);
 
       const existing = userRepository.findByEmail(cleanEmail);
       if (existing) {
@@ -66,8 +82,8 @@ export function createAuthService({ userRepository, config }) {
       return { user: sanitizeUser(user), token };
     },
 
-    login({ email, password }) {
-      const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    login({ email, password } = {}) {
+      const cleanEmail = normalizeEmail(email);
       const rawPassword = typeof password === 'string' ? password : '';
 
       if (!cleanEmail || !rawPassword) {
