@@ -1,6 +1,6 @@
 # Eventix — Full-Stack Event Ticket Booking System
 
-Eventix is a full-stack Event Discovery and Ticket Booking platform built with **React, TypeScript, Tailwind CSS, GSAP + ScrollTrigger, Lenis**, and a **Node.js + Express + persistent SQLite** REST API following **Test-Driven Development (TDD)**.
+Eventix is a full-stack Event Discovery and Ticket Booking platform built with **React, TypeScript, Tailwind CSS, GSAP + ScrollTrigger, Lenis**, and a **Node.js + Express** REST API backed by **PostgreSQL** (`pg`) and persistent file-backed **SQLite** (`better-sqlite3`), developed following **Test-Driven Development (TDD)** and deployed on **Vercel**.
 
 ---
 
@@ -22,12 +22,13 @@ Eventix uses a **Dark Luxury Editorial** design system centralized in [`frontend
 - **GSAP + ScrollTrigger** & **Lenis** (smooth scroll orchestration)
 - **React Router v7**, **Axios**, **Lucide React**
 
-### Backend
-- **Node.js** + **Express**
-- **SQLite (`better-sqlite3`)** — persistent file-backed database with WAL mode, foreign keys, check constraints, and `BEGIN IMMEDIATE` transactions
+### Backend & Deployment
+- **Node.js (ES Modules)** + **Express 4**
+- **PostgreSQL (`pg` Pool)** — production relational store with `FOR UPDATE` row locking and schema constraints (plus persistent file-backed **SQLite (`better-sqlite3`)** local fallback with WAL mode and `BEGIN IMMEDIATE` transactions)
 - **JWT (`jsonwebtoken`)** + **Password Hashing (`bcryptjs`)**
 - **Helmet** + **CORS**
-- **Vitest** + **Supertest** (TDD automated test suite)
+- **Vercel Serverless** (`api/index.mjs` + `vercel.json`)
+- **Vitest 3** + **Supertest 7** (TDD automated test suite)
 
 ---
 
@@ -35,19 +36,21 @@ Eventix uses a **Dark Luxury Editorial** design system centralized in [`frontend
 
 ```text
 Eventix/
+├── api/
+│   └── index.mjs            # Vercel serverless API entrypoint (cold-start schema & seed)
 ├── backend/
 │   ├── src/
 │   │   ├── config/          # Environment & configuration loader
 │   │   ├── controllers/     # HTTP request/response handlers
-│   │   ├── database/        # File-backed SQLite connection, migrations, seeder
+│   │   ├── database/        # Dual-engine PostgreSQL & SQLite clients, migrations, seeder
 │   │   ├── middleware/      # JWT authentication, RBAC, centralized error handler
-│   │   ├── models/          # Data access & atomic SQLite transactions
+│   │   ├── models/          # Data access & atomic transactional queries
 │   │   ├── routes/          # Express route definitions
 │   │   ├── services/        # Business rules & validation
 │   │   ├── utils/           # Typed AppError classes
 │   │   ├── app.js           # Express app factory
 │   │   └── server.js        # Server entrypoint & graceful shutdown
-│   ├── tests/               # Vitest + Supertest TDD suites
+│   ├── tests/               # Vitest + Supertest TDD suites (9 files, 63 tests)
 │   └── .env.example
 ├── frontend/
 │   ├── src/
@@ -61,8 +64,9 @@ Eventix/
 │   │   └── types/           # Shared TypeScript interfaces
 │   └── .env.example
 ├── prompts/                 # Complete unedited AI session transcript
-├── screenshots/             # Screenshots directory & capture guide
+├── screenshots/             # Captured application walkthrough screenshots & index
 ├── TEST_REPORT.md           # Full automated test execution report
+├── vercel.json              # Vercel monorepo & /api/* rewrite configuration
 └── README.md
 ```
 
@@ -70,10 +74,10 @@ Eventix/
 
 ## Features & Business Rules Enforced
 
-- **Authentication & RBAC:** JWT-protected API, bcrypt password hashing, public signup locked to `user` role, admin-only mutations.
+- **Authentication & RBAC:** JWT-protected API, bcrypt password hashing, account role selection (`user` or `admin`) on signup, and strict admin-only event/seat mutations.
 - **Event Discovery & Search:** Upcoming event listing and multi-criteria search (`name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`).
-- **Unique Event Codes:** Case-insensitive uniqueness enforced at both service and SQLite schema layers (`409 Conflict` on duplicates).
-- **Concurrency-Safe Atomic Booking:** Uses SQLite `BEGIN IMMEDIATE` transactions + conditional seat decrement (`WHERE seats_available >= tickets`) to prevent overselling under concurrent requests.
+- **Unique Event Codes:** Case-insensitive uniqueness enforced at both service and database schema layers (`409 Conflict` on duplicates).
+- **Concurrency-Safe Atomic Booking:** Uses transactional `FOR UPDATE` row locking in PostgreSQL and `BEGIN IMMEDIATE` transactions + conditional seat decrement (`WHERE seats_available >= tickets`) in SQLite to prevent overselling under concurrent requests.
 - **Price Snapshots & Audit Integrity:** Stores `ticket_price_at_booking`, `total_price`, and `booking_date` on every booking record.
 - **Past Event Protection:** Past/started events cannot be booked or cancelled.
 - **Owner-Only Cancellation:** Only the booking owner can cancel before the event starts; duplicate cancellations are rejected (`409`), and seats are atomically restored.
@@ -92,7 +96,7 @@ Eventix/
 cd backend
 cp .env.example .env
 npm install
-npm run seed      # Creates SQLite DB at backend/data/eventix.sqlite and seeds admin, demo user & 8 events
+npm run seed      # Initializes database schema (PostgreSQL via DATABASE_URL or SQLite via DB_PATH) and seeds accounts & 8 upcoming events
 npm run dev       # Starts API on http://localhost:5001
 ```
 
@@ -119,7 +123,7 @@ npm run dev       # Starts Vite SPA on http://localhost:5173
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
 | `GET` | `/api/health` | Public | Health check |
-| `POST` | `/api/auth/register` | Public | Register a new `user` account |
+| `POST` | `/api/auth/register` | Public | Register a new `user` or `admin` account |
 | `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
 | `GET` | `/api/auth/me` | Protected | Get logged-in user profile |
 | `GET` | `/api/events` | Protected | List all upcoming events |
@@ -146,15 +150,32 @@ Run the automated backend test suite (which executes against real temporary file
 npm --prefix backend test
 ```
 
-Latest verified result (see [`TEST_REPORT.md`](TEST_REPORT.md)):
-- **3 test files passed, 22 / 22 tests passed** (`auth.test.js`: 7, `events.test.js`: 7, `bookings.test.js`: 8).
+Latest verified results (see [`TEST_REPORT.md`](TEST_REPORT.md)):
+- **9 / 9 test files passed, 63 / 63 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, and also verified **63 / 63** against live PostgreSQL via `TEST_DATABASE_URL`).
 - Frontend production build (`npm --prefix frontend run build`) verified with **0 TypeScript errors**.
 
 ---
 
 ## Screenshots
 
-See [`screenshots/README.md`](screenshots/README.md) for the screenshot checklist and capture instructions (Chrome DevTools remote debugging was not active in this environment during build).
+See [`screenshots/README.md`](screenshots/README.md) for the complete screenshot index.
+
+### Homepage & Event Discovery
+![Homepage Hero](screenshots/homepage-hero.png)
+![Upcoming Events Discovery](screenshots/events-discovery.png)
+
+### Event Details & Booking Flow
+![Event Details](screenshots/event-details.png)
+![Reserve Tickets Modal](screenshots/booking-modal.png)
+![Booking Confirmed](screenshots/booking-confirmation.png)
+
+### My Bookings & Authentication
+![My Bookings Ticket Ledger](screenshots/my-bookings.png)
+![Login Page](screenshots/login-page.png)
+
+### Admin Console
+![Box Office Admin Dashboard](screenshots/admin-dashboard.png)
+![Admin Inventory and Recent Bookings](screenshots/admin-recent-bookings.png)
 
 ---
 
@@ -164,8 +185,8 @@ See [`screenshots/README.md`](screenshots/README.md) for the screenshot checklis
 - **Antigravity (AI Coding Assistant)** — used interactively across planning, backend TDD, frontend engineering, and documentation.
 
 ### How I Used AI
-1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#FF4B32`, full-screen video backgrounds) alongside the **Node.js + Express + SQLite** clean layered architecture.
-2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first for authentication/RBAC, event CRUD/search, and atomic concurrent bookings/cancellations, committed each Red step, and then implemented the minimal repository/service/controller/route code to pass all 22 tests.
+1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#FF4B32`, full-screen video backgrounds) alongside a **Node.js + Express** clean layered architecture supporting both **PostgreSQL** (`pg`) and persistent **SQLite** (`better-sqlite3`).
+2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, atomic concurrent bookings, cancellations, seat management, database integrity, PostgreSQL SQL translation, and Vercel serverless initialization—committing each Red, Green, and Refactor step until all **63 tests across 9 suites** passed.
 3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl).
 
