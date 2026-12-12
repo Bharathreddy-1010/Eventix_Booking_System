@@ -1,56 +1,150 @@
 # Eventix — Automated Test Report
 
-**Test Runner:** Vitest v3.2.7 + Supertest  
-**Database Engine:** Persistent file-backed SQLite (`better-sqlite3`, WAL mode, isolated temp `.sqlite` file per test suite)  
+**Test Runner:** Vitest v3.2.7 + Supertest v7.0.0  
+**Database Engines Verified:**  
+- Async file-backed SQLite (`better-sqlite3`, WAL mode, isolated temp `.sqlite` file per test suite — default local run)  
+- PostgreSQL (`pg` Pool with `FOR UPDATE` locking & PL/pgSQL constraints — verified against local PostgreSQL 16+ via `TEST_DATABASE_URL`)  
 **Command:** `npm --prefix backend test -- --reporter=verbose`
 
-## Summary
+---
+
+## Summary (Latest Run at `702fb00`)
 
 | Metric | Result |
 |---|---|
-| Test Files Passed | **3 / 3** |
-| Total Tests Passed | **22 / 22** |
+| Test Files Passed | **9 / 9** |
+| Total Tests Executed & Passed | **63 / 63** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
 | Failed Tests | **0** |
 | Skipped Tests | **0** |
-| Total Duration | **6.05s** |
+| Total Duration | **14.57s** |
 
-## Detailed Test Cases
+> **PostgreSQL Verification Run:** Running `TEST_DATABASE_URL=postgresql://postgres@localhost:55432/postgres npm --prefix backend test` against a live local PostgreSQL cluster (verified prior to the `702fb00` CORS fix) also passed **9 / 9** files and **63 / 63** tests (`13.80s`), including `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`.
 
-### 1. `tests/auth.test.js` (7 / 7 passed — 635ms)
-- `registers a new user with hashed password and returns a JWT token`
-- `prevents privilege escalation when role is supplied on public registration`
+---
+
+## Detailed Test Cases by Module (Start to Current)
+
+### 1. `tests/auth.test.js` (14 / 14 passed — 977ms)
+**User Registration (`POST /api/auth/register`)**
+- `registers a new user, hashes password with bcrypt, and returns a JWT token`
+- `normalizes trimmed and uppercase email addresses on registration`
+- `allows creating an admin account when role is set to admin during registration`
+- `normalizes valid role casing and rejects unsupported registration roles with 400`
 - `rejects duplicate email registration (case-insensitive) with 409`
-- `rejects invalid registration payloads with 400`
-- `logs in an existing user with valid credentials and returns JWT`
-- `rejects login with invalid password or unknown email with 401`
-- `protects /api/auth/me with JWT authentication`
+- `rejects invalid email formats (including consecutive dots) with 400`
+- `rejects missing required fields or short/whitespace-only names with 400`
+- `rejects short passwords and whitespace-only passwords with 400`
 
-### 2. `tests/events.test.js` (7 / 7 passed — 1556ms)
+**User Login & JWT Authentication (`POST /api/auth/login`, `GET /api/auth/me`)**
+- `logs in an existing user with valid credentials and returns a verifiable JWT`
+- `rejects login with incorrect password or unknown email with 401`
+- `rejects login when email or password is missing with 400`
+- `rejects missing, malformed, tampered, or expired JWTs on protected endpoints`
+- `rejects JWT tokens missing a valid numeric sub or role claim inside authMiddleware`
+- `authenticates /api/auth/me with a valid Bearer JWT`
+
+### 2. `tests/events.test.js` (9 / 9 passed — 2079ms)
+**Authentication & Role Authorization**
 - `requires authentication for protected event endpoints`
 - `forbids non-admin users from creating, updating, deleting events, or adding seats`
-- `allows admin to create an event and rejects duplicate event codes`
-- `validates category, ticket_price, seats_available, and event_date on creation`
-- `lists only upcoming events via GET /api/events`
-- `searches events by name, venue, category, date range, and price range`
-- `updates event details, checks unique event code on update, adds seats, and deletes events`
 
-### 3. `tests/bookings.test.js` (8 / 8 passed — 2646ms)
-- `books tickets, decrements seats, snapshots price at booking time, and computes total`
-- `rejects invalid ticket counts (0, negative, decimal, non-numeric) without modifying seats`
+**Event Creation & Unique Code Validation (`POST /api/events`)**
+- `allows admin to create an event and rejects duplicate event codes case-insensitively with 409`
+- `validates category, ticket_price, seats_available, and event_date on creation`
+- `rejects empty-string, null, or boolean ticket_price and seats_available values with 400`
+
+**Upcoming Events Listing & Details (`GET /api/events`, `GET /api/events/:id`)**
+- `lists only upcoming events ordered chronologically via GET /api/events`
+- `returns event details for valid IDs and 404 for unknown event IDs`
+
+**Event Update & Deletion (`PUT /api/events/:id`, `DELETE /api/events/:id`)**
+- `updates event details, checks unique event code case-insensitively, and rejects invalid numeric updates`
+- `deletes events cleanly and returns 404 when updating or deleting non-existent events`
+
+### 3. `tests/event-search.test.js` (6 / 6 passed — 1530ms)
+- `requires authentication to search events`
+- `excludes past events from search results even when filters match`
+- `filters by event name (name or q) and venue case-insensitively`
+- `filters by category, treats ALL case-insensitively as unfiltered, and rejects invalid categories`
+- `filters by inclusive price range, date range, and combined parameters`
+- `rejects inverted price/date ranges and malformed search filter parameters with 400`
+
+### 4. `tests/bookings.test.js` (9 / 9 passed — 2771ms)
+- `requires authentication to book tickets or inspect booking history`
+- `books tickets, decrements seats, snapshots price at booking time, and computes fractional totals cleanly`
+- `rejects invalid ticket counts (0, negative, decimal, blank, boolean, non-numeric, unsafe integer) without modifying seats`
+- `returns 404 when booking a non-existent event and 400 for malformed event IDs`
 - `rejects booking when requested tickets exceed available seats`
+- `rejects booking a sold-out event with 409 sold-out error`
 - `prevents booking past events`
 - `handles concurrent booking requests safely without overselling seats`
-- `cancels a booking by its owner, restores seats, and rejects unauthorized or duplicate cancellation`
-- `prevents cancelling a booking after the event has already started`
 - `provides admin stats, all events, and recent bookings to admin users only`
+
+### 5. `tests/cancellations.test.js` (6 / 6 passed — 1845ms)
+- `requires authentication and validates booking ID format/existence on cancellation`
+- `enforces strict booking ownership (rejecting other users and non-owner admins with 403)`
+- `cancels an owned booking, restores seats so sold-out events reopen, and preserves history across DB reopen`
+- `rejects duplicate sequential and concurrent cancellations without double-restoring seats`
+- `prevents cancelling a booking after the event has already started and leaves seats unchanged`
+- `maintains total_seats >= seats_available invariant if seat availability changed prior to cancellation`
+
+### 6. `tests/seats.test.js` (5 / 5 passed — 1194ms)
+- `requires authentication and forbids non-admin users from adding seats`
+- `allows admin to add seats and increments both seats_available and total_seats`
+- `rejects zero, negative, decimal, blank, null, boolean, and unsafe integer seat additions with 400`
+- `returns 404 when adding seats to a non-existent event and 400 for invalid event IDs`
+- `tracks accurate seats_available and total_seats across bookings, seat additions, and cancellations`
+
+### 7. `tests/database.test.js` (5 / 5 passed — 1194ms)
+- `uses persistent database storage and rejects in-memory or blank connection targets`
+- `enforces schema CHECK constraints and foreign key referential integrity`
+- `rolls back seat deductions atomically when booking insertion fails inside transaction`
+- `persists booking totals, foreign references, and cancellation status across full application and DB restart`
+- `prevents concurrent overselling under parallel contention for exact last seats`
+
+### 8. `tests/postgres-client.test.js` (6 / 6 passed — 311ms)
+- `disables SSL for localhost/sslmode=disable and enables SSL for remote Neon/Supabase URLs`
+- `rejects non-postgres DATABASE_URL strings cleanly`
+- `runs Postgres queries, transactions with BEGIN/COMMIT/ROLLBACK, and Postgres DDL migrations`
+- `creates an async SQLite client when databaseUrl is absent and executes $1 queries and atomic rollbacks`
+- `seeds admin, demo user, and sample events idempotently via async DB client`
+- `maps PostgreSQL unique constraint violations (23505) to 409 conflict in errorHandler`
+
+### 9. `tests/vercel-handler.test.js` (3 / 3 passed — 43ms)
+- `rejects requests cleanly with 500 when DATABASE_URL is missing`
+- `runs migrations and seeding once per cold start, serves /api endpoints, and retries after init errors`
+- `allows same-host POST requests on Vercel production alias domains even when VERCEL_URL differs`
+- *(Conditional on `TEST_DATABASE_URL`)* `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`
+
+---
+
+## TDD Progression History (Red → Green → Refactor)
+
+| Feature / Milestone | RED Commit | GREEN Commit | REFACTOR Commit |
+|---|---|---|---|
+| Baseline 22-test suite & initial integration | — | — | Pre-TDD baseline (`22 / 22` in `6.05s`) |
+| 1. User Registration Validation | `f24a522` | `6bc0bb5` | `34333de` |
+| 2. Login & JWT Claim Validation | `aad554c` | `bdd476f` | `f2ff15c` |
+| 3. Event Management & Numeric Validation | `302d81a` | `449d94a` | `390cac1` |
+| 4. Event Search & Range Filtering | `3a8545d` | `8eb7a69` | `7e69b72` |
+| 5. Atomic Ticket Booking & Bounds | `8426e1f` | `025b8eb` | `520cb12` |
+| 6. Booking Cancellations & Seat Invariant | `ce99f21` | `064a6a6` | `6bdfe69` |
+| 7. Seat Management & Overflow Bounds | `a41fa39` | `933393f` | `216884a` |
+| 8. Database Integrity & Rollback Safety | `3420cc2` | `a0afa05` | `7111163` |
+| 9. Admin Signup Role Selection | `f91caea` | `576917d` | `c36df63` *(+ UI `ce8b78d`)* |
+| 10. PostgreSQL Client & Async Seed/Migration | `4dab0ae`, `7fa1d4c` | `a456d1c`, `db17ba4`, `6d76563` | — |
+| 11. Vercel Serverless Handler & Deploy Config | `ff2a7d1` | `6ce38a3`, `e3a93f2` | — |
+| 12. Vercel Same-Host Production Alias CORS Fix | `8f9ea8a` | `702fb00` | — |
+
+---
 
 ## Frontend Build & Type Check
 
-- `npm --prefix frontend run build` (`tsc -b && vite build`): **Passed** (1,698 modules transformed in 1.89s, 0 TypeScript errors).
+- `npm --prefix frontend run build` (`tsc -b && vite build` at `702fb00`): **Passed** (`1,702` modules transformed in `1.85s`, `0` TypeScript errors).
 
-## Live Full-Stack Integration Check
+## Initial Local Full-Stack Integration Check (Baseline Milestone)
 
-Verified against live Express (`http://localhost:5001`) + Vite dev proxy (`http://localhost:5173`):
+Verified during initial foundation against local Express (`http://localhost:5001`) + Vite dev proxy (`http://localhost:5173`):
 - `GET /api/health` → `200 OK`
 - `POST /api/auth/login` (`demo@eventix.com`) → `200 OK`
 - `GET /api/events` → returned 8 upcoming seeded events
