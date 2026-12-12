@@ -41,10 +41,10 @@ export function createAuthService({ userRepository, config }) {
       if (!cleanName || cleanName.length < 2) {
         throw new BadRequestError('Name must be at least 2 characters long');
       }
-      if (!EMAIL_REGEX.test(cleanEmail)) {
+      if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.includes('..')) {
         throw new BadRequestError('Please provide a valid email address');
       }
-      if (rawPassword.length < 6) {
+      if (!rawPassword.trim() || rawPassword.length < 6) {
         throw new BadRequestError('Password must be at least 6 characters long');
       }
 
