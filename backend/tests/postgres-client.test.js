@@ -5,6 +5,8 @@ import path from 'node:path';
 import { createDatabaseClient } from '../src/database/connection.js';
 import { resolvePostgresSsl, createPostgresClient } from '../src/database/postgresClient.js';
 import { runMigrations } from '../src/database/migrations.js';
+import { seedDatabase } from '../src/database/seed.js';
+import { errorHandler } from '../src/middleware/errorHandler.js';
 
 describe('PostgreSQL Client, Async Adapter & Schema Migrations', () => {
   const cleanups = [];
@@ -134,5 +136,49 @@ describe('PostgreSQL Client, Async Adapter & Schema Migrations', () => {
       'rollback@example.com',
     ]);
     expect(rolledBack).toBeNull();
+  });
+
+  it('seeds admin, demo user, and sample events idempotently via async DB client', async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eventix-async-seed-'));
+    const dbPath = path.join(tempDir, 'eventix.sqlite');
+    const db = await createDatabaseClient({ dbPath });
+    cleanups.push(async () => {
+      await db.close();
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+
+    await runMigrations(db);
+    const seedConfig = {
+      adminName: 'Eventix Admin',
+      adminEmail: 'admin@eventix.com',
+      adminPassword: 'Admin@Eventix2026',
+    };
+
+    await seedDatabase(db, seedConfig);
+    await seedDatabase(db, seedConfig);
+
+    const userCount = await db.get('SELECT COUNT(*) AS count FROM users');
+    const eventCount = await db.get('SELECT COUNT(*) AS count FROM events');
+    expect(Number(userCount.count)).toBe(2);
+    expect(Number(eventCount.count)).toBe(8);
+  });
+
+  it('maps PostgreSQL unique constraint violations (23505) to 409 conflict in errorHandler', () => {
+    const res = {
+      statusCode: 200,
+      payload: null,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(body) {
+        this.payload = body;
+        return this;
+      },
+    };
+
+    errorHandler({ code: '23505' }, {}, res, () => {});
+    expect(res.statusCode).toBe(409);
+    expect(res.payload.error.code).toBe('CONFLICT');
   });
 });
