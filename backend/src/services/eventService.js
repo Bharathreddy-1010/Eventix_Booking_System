@@ -73,6 +73,44 @@ function parseWholeSeats(rawSeats, { min = 0, fieldName = 'seats_available' } = 
   return num;
 }
 
+function parseOptionalPriceCents(rawValue, fieldName) {
+  if (rawValue === undefined || rawValue === '') {
+    return undefined;
+  }
+  return parsePriceCents(rawValue, fieldName);
+}
+
+/** Validate and normalize incoming query parameters for event search. */
+function parseSearchCriteria(query = {}) {
+  const nameSource = query.name ?? query.q;
+  const name = typeof nameSource === 'string' ? nameSource.trim() : '';
+  const venue = typeof query.venue === 'string' ? query.venue.trim() : '';
+  const rawCategory = typeof query.category === 'string' ? query.category.trim().toLowerCase() : '';
+  const category = rawCategory && rawCategory !== 'all' ? normalizeCategory(rawCategory) : '';
+
+  const dateFrom = query.date_from ? parseIsoDate(query.date_from, 'date_from') : undefined;
+  const dateTo = query.date_to ? parseIsoDate(query.date_to, 'date_to') : undefined;
+  if (dateFrom && dateTo && dateFrom > dateTo) {
+    throw new BadRequestError('date_from cannot be after date_to');
+  }
+
+  const minPriceCents = parseOptionalPriceCents(query.min_price, 'min_price');
+  const maxPriceCents = parseOptionalPriceCents(query.max_price, 'max_price');
+  if (minPriceCents !== undefined && maxPriceCents !== undefined && minPriceCents > maxPriceCents) {
+    throw new BadRequestError('min_price cannot exceed max_price');
+  }
+
+  return {
+    name,
+    venue,
+    category,
+    dateFrom,
+    dateTo,
+    minPriceCents,
+    maxPriceCents,
+  };
+}
+
 export function createEventService({ eventRepository }) {
   return {
     listUpcoming() {
@@ -93,43 +131,10 @@ export function createEventService({ eventRepository }) {
     },
 
     search(query = {}) {
-      const name = typeof (query.name || query.q) === 'string' ? (query.name || query.q).trim() : '';
-      const venue = typeof query.venue === 'string' ? query.venue.trim() : '';
-      const rawCategory = typeof query.category === 'string' ? query.category.trim().toLowerCase() : '';
-      const category =
-        rawCategory && rawCategory !== 'all'
-          ? normalizeCategory(rawCategory)
-          : '';
-
-      const dateFrom = query.date_from ? parseIsoDate(query.date_from, 'date_from') : undefined;
-      const dateTo = query.date_to ? parseIsoDate(query.date_to, 'date_to') : undefined;
-      if (dateFrom && dateTo && dateFrom > dateTo) {
-        throw new BadRequestError('date_from cannot be after date_to');
-      }
-
-      let minPriceCents;
-      if (query.min_price !== undefined && query.min_price !== '') {
-        minPriceCents = parsePriceCents(query.min_price, 'min_price');
-      }
-
-      let maxPriceCents;
-      if (query.max_price !== undefined && query.max_price !== '') {
-        maxPriceCents = parsePriceCents(query.max_price, 'max_price');
-      }
-
-      if (minPriceCents !== undefined && maxPriceCents !== undefined && minPriceCents > maxPriceCents) {
-        throw new BadRequestError('min_price cannot exceed max_price');
-      }
-
+      const criteria = parseSearchCriteria(query);
       return eventRepository.search({
         nowIso: new Date().toISOString(),
-        name,
-        venue,
-        category,
-        dateFrom,
-        dateTo,
-        minPriceCents,
-        maxPriceCents,
+        ...criteria,
       });
     },
 
