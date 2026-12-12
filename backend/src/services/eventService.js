@@ -112,6 +112,16 @@ function parseSearchCriteria(query = {}) {
 }
 
 export function createEventService({ eventRepository }) {
+  /** Parse an event ID and fetch its record, throwing NotFoundError if absent. */
+  function requireExistingEvent(rawId) {
+    const id = parsePositiveId(rawId);
+    const existing = eventRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found');
+    }
+    return existing;
+  }
+
   return {
     listUpcoming() {
       return eventRepository.findUpcoming(new Date().toISOString());
@@ -122,12 +132,7 @@ export function createEventService({ eventRepository }) {
     },
 
     getById(rawId) {
-      const id = parsePositiveId(rawId);
-      const event = eventRepository.findById(id);
-      if (!event) {
-        throw new NotFoundError('Event not found');
-      }
-      return event;
+      return requireExistingEvent(rawId);
     },
 
     search(query = {}) {
@@ -189,11 +194,8 @@ export function createEventService({ eventRepository }) {
     },
 
     update(rawId, payload = {}) {
-      const id = parsePositiveId(rawId);
-      const existing = eventRepository.findById(id);
-      if (!existing) {
-        throw new NotFoundError('Event not found');
-      }
+      const existing = requireExistingEvent(rawId);
+      const id = existing.id;
 
       const eventCode =
         payload.event_code !== undefined
@@ -272,22 +274,17 @@ export function createEventService({ eventRepository }) {
     },
 
     addSeats(rawId, payload = {}) {
-      const id = parsePositiveId(rawId);
-      const existing = eventRepository.findById(id);
-      if (!existing) {
-        throw new NotFoundError('Event not found');
-      }
-
+      const existing = requireExistingEvent(rawId);
       const seats = parseWholeSeats(payload.seats, { min: 1, fieldName: 'seats' });
-      return eventRepository.addSeats(id, seats);
+      if (!Number.isSafeInteger(existing.total_seats + seats)) {
+        throw new BadRequestError('Added seats exceed maximum supported capacity');
+      }
+      return eventRepository.addSeats(existing.id, seats);
     },
 
     delete(rawId) {
-      const id = parsePositiveId(rawId);
-      const existing = eventRepository.findById(id);
-      if (!existing) {
-        throw new NotFoundError('Event not found');
-      }
+      const existing = requireExistingEvent(rawId);
+      const id = existing.id;
 
       if (eventRepository.hasBookings(id)) {
         throw new ConflictError(
