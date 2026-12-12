@@ -2,26 +2,37 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { errorHandler } from './middleware/errorHandler.js';
+import { ForbiddenError } from './utils/errors.js';
 
-function resolveCorsOptions(corsOriginConfig) {
-  const raw = typeof corsOriginConfig === 'string' ? corsOriginConfig.trim() : '';
-  if (!raw || raw === '*') {
-    return { origin: true, credentials: true };
+function isSameHostOrigin(origin, req) {
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const rawHost = req.headers['x-forwarded-host'] || req.headers.host || '';
+    const requestHost = String(rawHost).split(',')[0].trim().toLowerCase();
+    return Boolean(requestHost && originHost === requestHost);
+  } catch {
+    return false;
   }
+}
 
+function createCorsDelegate(corsOriginConfig) {
+  const raw = typeof corsOriginConfig === 'string' ? corsOriginConfig.trim() : '';
+  const allowAll = !raw || raw === '*';
   const allowedOrigins = raw
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
 
-  return {
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
-    },
-    credentials: true,
+  return (req, callback) => {
+    const origin = req.headers.origin;
+    if (!origin || allowAll || allowedOrigins.includes(origin) || isSameHostOrigin(origin, req)) {
+      return callback(null, { origin: true, credentials: true });
+    }
+
+    return callback(
+      new ForbiddenError(`Origin ${origin} is not allowed by CORS`),
+      { origin: false }
+    );
   };
 }
 
@@ -29,7 +40,7 @@ export function createApp({ db, config, routes = {}, beforeRequest = null }) {
   const app = express();
 
   app.use(helmet());
-  app.use(cors(resolveCorsOptions(config.corsOrigin)));
+  app.use(cors(createCorsDelegate(config.corsOrigin)));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {

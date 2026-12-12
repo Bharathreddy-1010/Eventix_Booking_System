@@ -51,13 +51,22 @@ export function createVercelHandler({
           return;
         }
 
-        // Same-origin Vercel /api requests don't need cross-origin restrictions unless configured
-        const vercelOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
+        // Allow configured origins plus Vercel deployment, branch, and production alias origins
+        const vercelOrigins = [
+          process.env.VERCEL_URL,
+          process.env.VERCEL_BRANCH_URL,
+          process.env.VERCEL_PROJECT_PRODUCTION_URL,
+        ]
+          .filter(Boolean)
+          .map((host) => (host.startsWith('http') ? host : `https://${host}`));
+
         const effectiveConfig = {
           ...cachedConfig,
           corsOrigin:
             process.env.CORS_ORIGIN ||
-            (vercelOrigin ? `${cachedConfig.corsOrigin},${vercelOrigin}` : '*'),
+            (vercelOrigins.length
+              ? [cachedConfig.corsOrigin, ...vercelOrigins].filter(Boolean).join(',')
+              : '*'),
         };
         cachedConfig = effectiveConfig;
 
