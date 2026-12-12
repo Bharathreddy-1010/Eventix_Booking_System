@@ -1,8 +1,10 @@
-import Database from 'better-sqlite3';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createPostgresClient } from './postgresClient.js';
 import { createSqliteClient, resolvePersistentDbPath } from './sqliteClient.js';
+
+const require = createRequire(import.meta.url);
 
 export { resolvePersistentDbPath };
 
@@ -18,6 +20,7 @@ export function createDatabaseConnection(dbFilePath) {
     fs.mkdirSync(dir, { recursive: true });
   }
 
+  const Database = require('better-sqlite3');
   const db = new Database(normalizedPath);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
