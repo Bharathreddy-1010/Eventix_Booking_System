@@ -7,16 +7,22 @@ import path from 'node:path';
  * Never uses an in-memory database.
  */
 export function createDatabaseConnection(dbFilePath) {
-  if (!dbFilePath || dbFilePath === ':memory:') {
+  const normalizedPath = typeof dbFilePath === 'string' ? dbFilePath.trim() : '';
+  if (
+    !normalizedPath ||
+    normalizedPath === ':memory:' ||
+    normalizedPath.includes(':memory:') ||
+    normalizedPath.includes('mode=memory')
+  ) {
     throw new Error('A persistent file-backed SQLite database path is required.');
   }
 
-  const dir = path.dirname(dbFilePath);
+  const dir = path.dirname(normalizedPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
 
-  const db = new Database(dbFilePath);
+  const db = new Database(normalizedPath);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');

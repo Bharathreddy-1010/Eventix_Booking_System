@@ -3,6 +3,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  UnauthorizedError,
 } from '../utils/errors.js';
 
 function mapBookingRow(row) {
@@ -133,6 +134,11 @@ export function createBookingRepository(db) {
   `);
 
   const bookTx = db.transaction(({ userId, eventId, tickets, nowIso }) => {
+    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(userId);
+    if (!user) {
+      throw new UnauthorizedError('Authenticated user account no longer exists');
+    }
+
     const event = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
     assertEventBookable(event, tickets, nowIso);
 
