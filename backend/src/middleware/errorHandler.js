@@ -19,7 +19,7 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  if (err?.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+  if (err?.code === 'SQLITE_CONSTRAINT_UNIQUE' || err?.code === '23505') {
     return res.status(409).json({
       error: {
         code: 'CONFLICT',

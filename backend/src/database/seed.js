@@ -122,46 +122,58 @@ const SAMPLE_EVENTS = [
   },
 ];
 
-export function seedDatabase(db, config) {
-  const existingAdmin = db
-    .prepare('SELECT id FROM users WHERE email = ? COLLATE NOCASE')
-    .get(config.adminEmail);
-
-  if (!existingAdmin) {
-    const adminHash = bcrypt.hashSync(config.adminPassword, 10);
-    db.prepare(
-      'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
-    ).run(config.adminName, config.adminEmail, adminHash, 'admin');
+async function ensureSeedUser(db, { name, email, password, role }) {
+  const existing = await db.get('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+  if (existing) {
+    return;
   }
 
-  const existingDemoUser = db
-    .prepare('SELECT id FROM users WHERE email = ? COLLATE NOCASE')
-    .get('demo@eventix.com');
+  const passwordHash = bcrypt.hashSync(password, 10);
+  await db.query(
+    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)',
+    [name, email.trim().toLowerCase(), passwordHash, role]
+  );
+}
 
-  if (!existingDemoUser) {
-    const userHash = bcrypt.hashSync('EventixUser123!', 10);
-    db.prepare(
-      'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
-    ).run('Aarav Mehta', 'demo@eventix.com', userHash, 'user');
-  }
+export async function seedDatabase(db, config) {
+  await ensureSeedUser(db, {
+    name: config.adminName,
+    email: config.adminEmail,
+    password: config.adminPassword,
+    role: 'admin',
+  });
 
-  const eventCount = db.prepare('SELECT COUNT(*) AS count FROM events').get().count;
-  if (eventCount === 0) {
-    const insertEvent = db.prepare(`
-      INSERT INTO events (
-        event_code, name, description, venue, category,
-        event_date, ticket_price_cents, seats_available, total_seats, image_url
-      )
-      VALUES (
-        @event_code, @name, @description, @venue, @category,
-        @event_date, @ticket_price_cents, @seats_available, @total_seats, @image_url
-      )
-    `);
-    const insertMany = db.transaction((items) => {
-      for (const evt of items) {
-        insertEvent.run(evt);
+  await ensureSeedUser(db, {
+    name: 'Aarav Mehta',
+    email: 'demo@eventix.com',
+    password: 'EventixUser123!',
+    role: 'user',
+  });
+
+  const countRow = await db.get('SELECT COUNT(*) AS count FROM events');
+  if (Number(countRow?.count || 0) === 0) {
+    await db.withTransaction(async (tx) => {
+      for (const evt of SAMPLE_EVENTS) {
+        await tx.query(
+          `INSERT INTO events (
+             event_code, name, description, venue, category,
+             event_date, ticket_price_cents, seats_available, total_seats, image_url
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [
+            evt.event_code,
+            evt.name,
+            evt.description,
+            evt.venue,
+            evt.category,
+            evt.event_date,
+            evt.ticket_price_cents,
+            evt.seats_available,
+            evt.total_seats,
+            evt.image_url,
+          ]
+        );
       }
     });
-    insertMany(SAMPLE_EVENTS);
   }
 }
