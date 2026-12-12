@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import type { User } from '../types';
+import type { User, UserRole } from '../types';
 
 export interface AuthResponse {
   user: User;
@@ -7,7 +7,12 @@ export interface AuthResponse {
 }
 
 export const authApi = {
-  async register(payload: { name: string; email: string; password: string }): Promise<AuthResponse> {
+  async register(payload: {
+    name: string;
+    email: string;
+    password: string;
+    role?: UserRole;
+  }): Promise<AuthResponse> {
     const { data } = await apiClient.post<AuthResponse>('/auth/register', payload);
     return data;
   },

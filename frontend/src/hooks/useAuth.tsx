@@ -13,7 +13,7 @@ import {
   registerUnauthorizedHandler,
   setStoredToken,
 } from '../services/api';
-import type { User } from '../types';
+import type { User, UserRole } from '../types';
 
 interface AuthContextValue {
   user: User | null;
@@ -21,7 +21,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string) => Promise<User>;
+  register: (name: string, email: string, password: string, role?: UserRole) => Promise<User>;
   logout: () => void;
 }
 
@@ -82,16 +82,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return loggedUser;
   }, []);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
-    const { user: registeredUser, token } = await authApi.register({
-      name,
-      email,
-      password,
-    });
-    setStoredToken(token);
-    setUser(registeredUser);
-    return registeredUser;
-  }, []);
+  const register = useCallback(
+    async (name: string, email: string, password: string, role: UserRole = 'user') => {
+      const { user: registeredUser, token } = await authApi.register({
+        name,
+        email,
+        password,
+        role,
+      });
+      setStoredToken(token);
+      setUser(registeredUser);
+      return registeredUser;
+    },
+    []
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({

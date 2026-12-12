@@ -1,10 +1,20 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage } from '../services/api';
 import { AuthSplitVideo } from '../components/AuthSplitVideo';
+import type { UserRole } from '../types';
 import loginVideo from '../../../animations/login page.mp4';
+
+const ACCOUNT_ROLES: ReadonlyArray<{
+  value: UserRole;
+  label: string;
+  caption: string;
+}> = [
+  { value: 'user', label: 'User', caption: 'Book & manage tickets' },
+  { value: 'admin', label: 'Admin', caption: 'Create events & seats' },
+];
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -13,6 +23,7 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState<UserRole>('user');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,8 +33,8 @@ export function RegisterPage() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await register(name, email, password);
-      navigate('/', { replace: true });
+      const createdUser = await register(name, email, password, role);
+      navigate(createdUser.role === 'admin' ? '/admin' : '/', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to create account'));
     } finally {
@@ -58,6 +69,63 @@ export function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <fieldset aria-describedby="register-role-hint">
+              <legend className="mb-1.5 block text-[14px] font-medium text-[var(--color-ink-secondary)]">
+                Account type
+              </legend>
+              <div className="grid grid-cols-2 gap-2.5">
+                {ACCOUNT_ROLES.map((option) => {
+                  const isSelected = role === option.value;
+                  const inputId = `register-role-${option.value}`;
+                  return (
+                    <div
+                      key={option.value}
+                      className={`relative rounded-[8px] border transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-accent)] ${
+                        isSelected
+                          ? 'border-[var(--color-accent)] bg-[var(--color-surface-elevated)]'
+                          : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]'
+                      }`}
+                    >
+                      <input
+                        id={inputId}
+                        type="radio"
+                        name="role"
+                        value={option.value}
+                        checked={isSelected}
+                        onChange={() => setRole(option.value)}
+                        className="visually-hidden"
+                      />
+                      <label
+                        htmlFor={inputId}
+                        className="flex min-h-[56px] cursor-pointer flex-col justify-center px-3.5 py-2.5"
+                      >
+                        <span className="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-ink)]">
+                          <span>{option.label}</span>
+                          {isSelected && (
+                            <Check
+                              className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
+                        <span className="mt-0.5 text-[12px] text-[var(--color-ink-secondary)]">
+                          {option.caption}
+                        </span>
+                      </label>
+                    </div>
+                  );
+                })}
+              </div>
+              <p
+                id="register-role-hint"
+                className="mt-1.5 text-[13px] text-[var(--color-ink-muted)]"
+              >
+                {role === 'admin'
+                  ? 'Admin accounts can create, update, and delete events and add seats.'
+                  : 'User accounts can browse upcoming events, book tickets, and manage bookings.'}
+              </p>
+            </fieldset>
+
             <div>
               <label
                 htmlFor="register-name"
