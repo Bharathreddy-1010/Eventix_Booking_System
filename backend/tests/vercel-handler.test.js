@@ -93,6 +93,60 @@ describe('Vercel Serverless Handler (api/index.mjs -> vercelHandler)', () => {
     expect(seedDatabaseMock).toHaveBeenCalledTimes(1);
   });
 
+  it('allows same-host POST requests on Vercel production alias domains even when VERCEL_URL differs', async () => {
+    const previousVercelUrl = process.env.VERCEL_URL;
+    process.env.VERCEL_URL = 'eventix-preview-hash.vercel.app';
+
+    try {
+      const handler = createVercelHandler({
+        getConfigFn: () => ({
+          databaseUrl: 'postgresql://user:pass@ep-demo.neon.tech/eventix',
+          jwtSecret: 'test-secret',
+          jwtExpiresIn: '1h',
+          corsOrigin: 'http://localhost:5173',
+          adminName: 'Admin',
+          adminEmail: 'admin@eventix.com',
+          adminPassword: 'AdminPassword123!',
+        }),
+        createClientFn: () => ({
+          dialect: 'postgres',
+          async exec() {},
+          async get(sql) {
+            if (sql.includes('COUNT(*)')) return { count: 1 };
+            if (sql.includes('FROM users')) return { id: 1 };
+            return null;
+          },
+          async all() {
+            return [];
+          },
+          async query() {
+            return { rows: [], rowCount: 0 };
+          },
+          async withTransaction(fn) {
+            return fn(this);
+          },
+          async close() {},
+        }),
+        runMigrationsFn: async () => {},
+        seedDatabaseFn: async () => {},
+      });
+
+      const res = await request(handler)
+        .post('/api/auth/login')
+        .set('Host', 'eventixbookingsystem-hihj.vercel.app')
+        .set('Origin', 'https://eventixbookingsystem-hihj.vercel.app')
+        .send({});
+
+      expect(res.status).toBe(400);
+    } finally {
+      if (previousVercelUrl === undefined) {
+        delete process.env.VERCEL_URL;
+      } else {
+        process.env.VERCEL_URL = previousVercelUrl;
+      }
+    }
+  });
+
   if (process.env.TEST_DATABASE_URL) {
     it('executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler', async () => {
       const testUrl = process.env.TEST_DATABASE_URL.trim();
