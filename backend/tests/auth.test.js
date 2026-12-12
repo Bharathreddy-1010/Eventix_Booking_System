@@ -66,18 +66,54 @@ describe('Authentication API (/api/auth)', () => {
       expect(res.body.user.email).toBe('neha.kapoor@example.com');
     });
 
-    it('prevents privilege escalation when role is supplied on public registration', async () => {
+    it('allows creating an admin account when role is set to admin during registration', async () => {
       const res = await request(ctx.app)
         .post('/api/auth/register')
         .send({
-          name: 'Sneaky User',
-          email: 'sneaky@example.com',
+          name: 'Admin Organizer',
+          email: 'organizer@example.com',
           password: 'Password123!',
           role: 'admin',
         });
 
       expect(res.status).toBe(201);
-      expect(res.body.user.role).toBe('user');
+      expect(res.body.user.role).toBe('admin');
+
+      const row = ctx.db
+        .prepare('SELECT role FROM users WHERE email = ?')
+        .get('organizer@example.com');
+      expect(row.role).toBe('admin');
+
+      const meRes = await request(ctx.app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${res.body.token}`);
+      expect(meRes.status).toBe(200);
+      expect(meRes.body.user.role).toBe('admin');
+    });
+
+    it('normalizes valid role casing and rejects unsupported registration roles with 400', async () => {
+      const upperAdmin = await request(ctx.app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Upper Admin',
+          email: 'upperadmin@example.com',
+          password: 'Password123!',
+          role: ' ADMIN ',
+        });
+      expect(upperAdmin.status).toBe(201);
+      expect(upperAdmin.body.user.role).toBe('admin');
+
+      for (const badRole of ['superadmin', 'moderator', 123, null]) {
+        const res = await request(ctx.app)
+          .post('/api/auth/register')
+          .send({
+            name: 'Invalid Role User',
+            email: `badrole-${String(badRole)}@example.com`,
+            password: 'Password123!',
+            role: badRole,
+          });
+        expect(res.status).toBe(400);
+      }
     });
 
     it('rejects duplicate email registration (case-insensitive) with 409', async () => {
