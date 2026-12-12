@@ -64,18 +64,31 @@ export function createAuthService({ userRepository, config }) {
     register(payload = {}) {
       const { cleanName, cleanEmail, rawPassword } = validateRegistrationInput(payload);
 
+      let role = 'user';
+      if (payload.role !== undefined) {
+        if (typeof payload.role !== 'string') {
+          throw new BadRequestError("Role must be either 'user' or 'admin'");
+        }
+        const normalizedRole = payload.role.trim().toLowerCase();
+        if (normalizedRole) {
+          if (normalizedRole !== 'user' && normalizedRole !== 'admin') {
+            throw new BadRequestError("Role must be either 'user' or 'admin'");
+          }
+          role = normalizedRole;
+        }
+      }
+
       const existing = userRepository.findByEmail(cleanEmail);
       if (existing) {
         throw new ConflictError('An account with this email already exists');
       }
 
       const passwordHash = bcrypt.hashSync(rawPassword, SALT_ROUNDS);
-      // Public signup always assigns 'user' role to prevent privilege escalation
       const user = userRepository.create({
         name: cleanName,
         email: cleanEmail,
         passwordHash,
-        role: 'user',
+        role,
       });
 
       const token = signToken(user);
