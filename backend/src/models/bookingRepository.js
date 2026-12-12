@@ -85,6 +85,15 @@ function assertBookingCancellable(booking, userId, nowIso) {
   }
 }
 
+/** Compute booking total in integer cents while preventing safe-integer overflow. */
+function calculateTotalPriceCents(priceCents, tickets) {
+  const totalPriceCents = priceCents * tickets;
+  if (!Number.isSafeInteger(totalPriceCents) || totalPriceCents < 0) {
+    throw new BadRequestError('Calculated booking total exceeds supported limits');
+  }
+  return totalPriceCents;
+}
+
 export function createBookingRepository(db) {
   const getBookingWithEventStmt = db.prepare(`
     SELECT
@@ -156,7 +165,7 @@ export function createBookingRepository(db) {
     }
 
     const priceCents = event.ticket_price_cents;
-    const totalPriceCents = priceCents * tickets;
+    const totalPriceCents = calculateTotalPriceCents(priceCents, tickets);
 
     const insertRes = db
       .prepare(
