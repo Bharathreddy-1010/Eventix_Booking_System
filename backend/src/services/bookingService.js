@@ -1,5 +1,6 @@
 import { BadRequestError } from '../utils/errors.js';
 
+/** Parse and validate a strictly positive safe integer parameter from request input. */
 function parsePositiveInt(value, fieldName) {
   if (typeof value !== 'number' && typeof value !== 'string') {
     throw new BadRequestError(`${fieldName} must be a whole number of at least 1`);

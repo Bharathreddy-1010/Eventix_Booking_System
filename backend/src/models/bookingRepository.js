@@ -39,6 +39,27 @@ function mapBookingRow(row) {
   return booking;
 }
 
+/** Verify an event exists, has not started, and has sufficient seats for booking. */
+function assertEventBookable(event, tickets, nowIso) {
+  if (!event) {
+    throw new NotFoundError('Event not found');
+  }
+
+  if (new Date(event.event_date).getTime() <= Date.parse(nowIso)) {
+    throw new BadRequestError('Past or already started events cannot be booked');
+  }
+
+  if (event.seats_available <= 0) {
+    throw new ConflictError('This event is sold out', 'EVENT_SOLD_OUT');
+  }
+
+  if (event.seats_available < tickets) {
+    throw new ConflictError(
+      `Only ${event.seats_available} seat(s) available for this event`
+    );
+  }
+}
+
 export function createBookingRepository(db) {
   const getBookingWithEventStmt = db.prepare(`
     SELECT
@@ -89,23 +110,7 @@ export function createBookingRepository(db) {
 
   const bookTx = db.transaction(({ userId, eventId, tickets, nowIso }) => {
     const event = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
-    if (!event) {
-      throw new NotFoundError('Event not found');
-    }
-
-    if (new Date(event.event_date).getTime() <= Date.parse(nowIso)) {
-      throw new BadRequestError('Past or already started events cannot be booked');
-    }
-
-    if (event.seats_available <= 0) {
-      throw new ConflictError('This event is sold out', 'EVENT_SOLD_OUT');
-    }
-
-    if (event.seats_available < tickets) {
-      throw new ConflictError(
-        `Only ${event.seats_available} seat(s) available for this event`
-      );
-    }
+    assertEventBookable(event, tickets, nowIso);
 
     const updateRes = db
       .prepare(
