@@ -1,8 +1,8 @@
 export function createBookingController(bookingService) {
   return {
-    book(req, res, next) {
+    async book(req, res, next) {
       try {
-        const booking = bookingService.bookTickets({
+        const booking = await bookingService.bookTickets({
           userId: req.user.id,
           eventId: req.params.id,
           tickets: req.body?.tickets,
@@ -13,18 +13,18 @@ export function createBookingController(bookingService) {
       }
     },
 
-    myBookings(req, res, next) {
+    async myBookings(req, res, next) {
       try {
-        const bookings = bookingService.getMyBookings(req.user.id);
+        const bookings = await bookingService.getMyBookings(req.user.id);
         res.status(200).json({ bookings });
       } catch (err) {
         next(err);
       }
     },
 
-    cancel(req, res, next) {
+    async cancel(req, res, next) {
       try {
-        const booking = bookingService.cancelBooking({
+        const booking = await bookingService.cancelBooking({
           bookingId: req.params.id,
           userId: req.user.id,
         });

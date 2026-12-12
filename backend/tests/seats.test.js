@@ -17,7 +17,7 @@ describe('Seat Management API (POST /api/events/:id/add-seats)', () => {
   let userToken;
 
   beforeEach(async () => {
-    ctx = buildIsolatedTestContext((db, config) => {
+    ctx = await buildIsolatedTestContext((db, config) => {
       const authenticate = createAuthMiddleware(config);
       const eventRepository = createEventRepository(db);
       const bookingRepository = createBookingRepository(db);
@@ -37,8 +37,8 @@ describe('Seat Management API (POST /api/events/:id/add-seats)', () => {
     ({ adminToken, userToken } = await setupAdminAndUser(ctx.app, ctx.db));
   });
 
-  afterEach(() => {
-    ctx.cleanup();
+  afterEach(async () => {
+    await ctx.cleanup();
   });
 
   it('requires authentication and forbids non-admin users from adding seats', async () => {

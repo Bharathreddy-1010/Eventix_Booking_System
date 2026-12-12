@@ -9,8 +9,8 @@ import { createAuthMiddleware } from '../src/middleware/authMiddleware.js';
 describe('Authentication API (/api/auth)', () => {
   let ctx;
 
-  beforeEach(() => {
-    ctx = buildIsolatedTestContext((db, config) => ({
+  beforeEach(async () => {
+    ctx = await buildIsolatedTestContext((db, config) => ({
       authRouter: createAuthRouter({
         db,
         config,
@@ -19,8 +19,8 @@ describe('Authentication API (/api/auth)', () => {
     }));
   });
 
-  afterEach(() => {
-    ctx.cleanup();
+  afterEach(async () => {
+    await ctx.cleanup();
   });
 
   describe('User Registration (POST /api/auth/register)', () => {
@@ -43,9 +43,10 @@ describe('Authentication API (/api/auth)', () => {
       });
       expect(res.body.user.password_hash).toBeUndefined();
 
-      const row = ctx.db
-        .prepare('SELECT email, password_hash, role FROM users WHERE email = ?')
-        .get('aarav@example.com');
+      const row = await ctx.db.get(
+        'SELECT email, password_hash, role FROM users WHERE LOWER(email) = LOWER($1)',
+        ['aarav@example.com']
+      );
       expect(row).toBeTruthy();
       expect(row.role).toBe('user');
       expect(row.password_hash).not.toBe('Password123!');
@@ -79,9 +80,10 @@ describe('Authentication API (/api/auth)', () => {
       expect(res.status).toBe(201);
       expect(res.body.user.role).toBe('admin');
 
-      const row = ctx.db
-        .prepare('SELECT role FROM users WHERE email = ?')
-        .get('organizer@example.com');
+      const row = await ctx.db.get(
+        'SELECT role FROM users WHERE LOWER(email) = LOWER($1)',
+        ['organizer@example.com']
+      );
       expect(row.role).toBe('admin');
 
       const meRes = await request(ctx.app)
@@ -132,10 +134,11 @@ describe('Authentication API (/api/auth)', () => {
       expect(dup.status).toBe(409);
       expect(dup.body.error.message).toMatch(/already exists/i);
 
-      const countRow = ctx.db
-        .prepare('SELECT COUNT(*) AS count FROM users WHERE email = ? COLLATE NOCASE')
-        .get('maya@example.com');
-      expect(countRow.count).toBe(1);
+      const countRow = await ctx.db.get(
+        'SELECT COUNT(*) AS count FROM users WHERE LOWER(email) = LOWER($1)',
+        ['maya@example.com']
+      );
+      expect(Number(countRow.count)).toBe(1);
     });
 
     it('rejects invalid email formats (including consecutive dots) with 400', async () => {

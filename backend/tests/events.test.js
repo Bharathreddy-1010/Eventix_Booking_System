@@ -18,7 +18,7 @@ describe('Events API (/api/events)', () => {
   let userToken;
 
   beforeEach(async () => {
-    ctx = buildIsolatedTestContext((db, config) => {
+    ctx = await buildIsolatedTestContext((db, config) => {
       const authenticate = createAuthMiddleware(config);
       return {
         authRouter: createAuthRouter({ db, config, authenticate }),
@@ -29,8 +29,8 @@ describe('Events API (/api/events)', () => {
     ({ adminToken, userToken } = await setupAdminAndUser(ctx.app, ctx.db));
   });
 
-  afterEach(() => {
-    ctx.cleanup();
+  afterEach(async () => {
+    await ctx.cleanup();
   });
 
   describe('Authentication & Role Authorization', () => {

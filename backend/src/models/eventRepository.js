@@ -1,118 +1,154 @@
+import {
+  compareTimestampExpr,
+  timestampColumnExpr,
+  toIsoTimestamp,
+} from '../database/sqlHelpers.js';
+
 function mapEventRow(row) {
   if (!row) return null;
+  const ticketPriceCents = Number(row.ticket_price_cents);
   return {
-    id: row.id,
+    id: Number(row.id),
     event_code: row.event_code,
     name: row.name,
     description: row.description,
     venue: row.venue,
     category: row.category,
-    event_date: row.event_date,
-    ticket_price: Number((row.ticket_price_cents / 100).toFixed(2)),
-    ticket_price_cents: row.ticket_price_cents,
-    seats_available: row.seats_available,
-    total_seats: row.total_seats,
+    event_date: toIsoTimestamp(row.event_date),
+    ticket_price: Number((ticketPriceCents / 100).toFixed(2)),
+    ticket_price_cents: ticketPriceCents,
+    seats_available: Number(row.seats_available),
+    total_seats: Number(row.total_seats),
     image_url: row.image_url,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
+    created_at: toIsoTimestamp(row.created_at),
+    updated_at: toIsoTimestamp(row.updated_at),
   };
 }
 
 export function createEventRepository(db) {
-  const findByIdStmt = db.prepare('SELECT * FROM events WHERE id = ?');
-  const findByCodeStmt = db.prepare('SELECT * FROM events WHERE event_code = ? COLLATE NOCASE');
-  const insertStmt = db.prepare(`
-    INSERT INTO events (
-      event_code, name, description, venue, category,
-      event_date, ticket_price_cents, seats_available, total_seats, image_url
-    )
-    VALUES (
-      @eventCode, @name, @description, @venue, @category,
-      @eventDate, @ticketPriceCents, @seatsAvailable, @totalSeats, @imageUrl
-    )
-  `);
-
-  const updateStmt = db.prepare(`
-    UPDATE events
-    SET
-      event_code = @eventCode,
-      name = @name,
-      description = @description,
-      venue = @venue,
-      category = @category,
-      event_date = @eventDate,
-      ticket_price_cents = @ticketPriceCents,
-      seats_available = @seatsAvailable,
-      total_seats = @totalSeats,
-      image_url = @imageUrl,
-      updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-    WHERE id = @id
-  `);
-
-  const addSeatsStmt = db.prepare(`
-    UPDATE events
-    SET
-      seats_available = seats_available + @seats,
-      total_seats = total_seats + @seats,
-      updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-    WHERE id = @id
-  `);
-
-  const deleteStmt = db.prepare('DELETE FROM events WHERE id = ?');
-  const countBookingsStmt = db.prepare('SELECT COUNT(*) AS count FROM bookings WHERE event_id = ?');
+  const { dialect } = db;
 
   return {
-    findById(id) {
-      return mapEventRow(findByIdStmt.get(id));
+    async findById(id) {
+      const row = await db.get('SELECT * FROM events WHERE id = $1', [id]);
+      return mapEventRow(row);
     },
 
-    findByCode(eventCode) {
-      return mapEventRow(findByCodeStmt.get(eventCode));
+    async findByCode(eventCode) {
+      const row = await db.get(
+        'SELECT * FROM events WHERE LOWER(event_code) = LOWER($1)',
+        [eventCode]
+      );
+      return mapEventRow(row);
     },
 
-    create(data) {
-      const result = insertStmt.run(data);
-      return this.findById(result.lastInsertRowid);
+    async create(data) {
+      const row = await db.get(
+        `INSERT INTO events (
+           event_code, name, description, venue, category,
+           event_date, ticket_price_cents, seats_available, total_seats, image_url
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING *`,
+        [
+          data.eventCode,
+          data.name,
+          data.description,
+          data.venue,
+          data.category,
+          data.eventDate,
+          data.ticketPriceCents,
+          data.seatsAvailable,
+          data.totalSeats,
+          data.imageUrl,
+        ]
+      );
+      return mapEventRow(row);
     },
 
-    update(id, data) {
-      updateStmt.run({ id, ...data });
-      return this.findById(id);
+    async update(id, data) {
+      const nowIso = new Date().toISOString();
+      const row = await db.get(
+        `UPDATE events
+         SET
+           event_code = $1,
+           name = $2,
+           description = $3,
+           venue = $4,
+           category = $5,
+           event_date = $6,
+           ticket_price_cents = $7,
+           seats_available = $8,
+           total_seats = $9,
+           image_url = $10,
+           updated_at = $11
+         WHERE id = $12
+         RETURNING *`,
+        [
+          data.eventCode,
+          data.name,
+          data.description,
+          data.venue,
+          data.category,
+          data.eventDate,
+          data.ticketPriceCents,
+          data.seatsAvailable,
+          data.totalSeats,
+          data.imageUrl,
+          nowIso,
+          id,
+        ]
+      );
+      return mapEventRow(row);
     },
 
-    addSeats(id, seats) {
-      addSeatsStmt.run({ id, seats });
-      return this.findById(id);
+    async addSeats(id, seats) {
+      const nowIso = new Date().toISOString();
+      const row = await db.get(
+        `UPDATE events
+         SET
+           seats_available = seats_available + $1,
+           total_seats = total_seats + $2,
+           updated_at = $3
+         WHERE id = $4
+         RETURNING *`,
+        [seats, seats, nowIso, id]
+      );
+      return mapEventRow(row);
     },
 
-    delete(id) {
-      return deleteStmt.run(id).changes > 0;
+    async delete(id) {
+      const result = await db.query('DELETE FROM events WHERE id = $1', [id]);
+      return result.rowCount > 0;
     },
 
-    hasBookings(id) {
-      const row = countBookingsStmt.get(id);
+    async hasBookings(id) {
+      const row = await db.get(
+        'SELECT COUNT(*) AS count FROM bookings WHERE event_id = $1',
+        [id]
+      );
       return Number(row?.count || 0) > 0;
     },
 
-    findUpcoming(nowIso) {
-      const rows = db
-        .prepare(
-          `SELECT * FROM events
-           WHERE datetime(event_date) > datetime(?)
-           ORDER BY datetime(event_date) ASC`
-        )
-        .all(nowIso);
+    async findUpcoming(nowIso) {
+      const rows = await db.all(
+        `SELECT * FROM events
+         WHERE ${compareTimestampExpr(dialect, 'event_date', '>', '$1')}
+         ORDER BY ${timestampColumnExpr(dialect, 'event_date')} ASC`,
+        [nowIso]
+      );
       return rows.map(mapEventRow);
     },
 
-    findAll() {
-      const rows = db
-        .prepare('SELECT * FROM events ORDER BY datetime(event_date) DESC')
-        .all();
+    async findAll() {
+      const rows = await db.all(
+        `SELECT * FROM events
+         ORDER BY ${timestampColumnExpr(dialect, 'event_date')} DESC`
+      );
       return rows.map(mapEventRow);
     },
 
-    search({
+    async search({
       nowIso,
       name,
       venue,
@@ -125,45 +161,42 @@ export function createEventRepository(db) {
     }) {
       const clauses = [];
       const params = [];
+      const pushParam = (value) => {
+        params.push(value);
+        return `$${params.length}`;
+      };
 
       if (!includePast) {
-        clauses.push('datetime(event_date) > datetime(?)');
-        params.push(nowIso);
+        clauses.push(compareTimestampExpr(dialect, 'event_date', '>', pushParam(nowIso)));
       }
       if (name) {
-        clauses.push('(LOWER(name) LIKE ? OR LOWER(event_code) LIKE ? OR LOWER(venue) LIKE ?)');
-        const q = `%${name.toLowerCase()}%`;
-        params.push(q, q, q);
+        const ref = pushParam(`%${name.toLowerCase()}%`);
+        clauses.push(`(LOWER(name) LIKE ${ref} OR LOWER(event_code) LIKE ${ref} OR LOWER(venue) LIKE ${ref})`);
       }
       if (venue) {
-        clauses.push('LOWER(venue) LIKE ?');
-        params.push(`%${venue.toLowerCase()}%`);
+        clauses.push(`LOWER(venue) LIKE ${pushParam(`%${venue.toLowerCase()}%`)}`);
       }
       if (category) {
-        clauses.push('LOWER(category) = ?');
-        params.push(category.toLowerCase());
+        clauses.push(`LOWER(category) = ${pushParam(category.toLowerCase())}`);
       }
       if (dateFrom) {
-        clauses.push('datetime(event_date) >= datetime(?)');
-        params.push(dateFrom);
+        clauses.push(compareTimestampExpr(dialect, 'event_date', '>=', pushParam(dateFrom)));
       }
       if (dateTo) {
-        clauses.push('datetime(event_date) <= datetime(?)');
-        params.push(dateTo);
+        clauses.push(compareTimestampExpr(dialect, 'event_date', '<=', pushParam(dateTo)));
       }
       if (minPriceCents !== undefined) {
-        clauses.push('ticket_price_cents >= ?');
-        params.push(minPriceCents);
+        clauses.push(`ticket_price_cents >= ${pushParam(minPriceCents)}`);
       }
       if (maxPriceCents !== undefined) {
-        clauses.push('ticket_price_cents <= ?');
-        params.push(maxPriceCents);
+        clauses.push(`ticket_price_cents <= ${pushParam(maxPriceCents)}`);
       }
 
       const whereSql = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-      const rows = db
-        .prepare(`SELECT * FROM events ${whereSql} ORDER BY datetime(event_date) ASC`)
-        .all(...params);
+      const rows = await db.all(
+        `SELECT * FROM events ${whereSql} ORDER BY ${timestampColumnExpr(dialect, 'event_date')} ASC`,
+        params
+      );
       return rows.map(mapEventRow);
     },
   };

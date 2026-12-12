@@ -24,7 +24,7 @@ describe('Ticket Booking API (/api/events/:id/book, /api/bookings/me)', () => {
   let otherUserToken;
 
   beforeEach(async () => {
-    ctx = buildIsolatedTestContext((db, config) => {
+    ctx = await buildIsolatedTestContext((db, config) => {
       const authenticate = createAuthMiddleware(config);
       const eventRepository = createEventRepository(db);
       const bookingRepository = createBookingRepository(db);
@@ -52,8 +52,8 @@ describe('Ticket Booking API (/api/events/:id/book, /api/bookings/me)', () => {
     otherUserToken = otherReg.body.token;
   });
 
-  afterEach(() => {
-    ctx.cleanup();
+  afterEach(async () => {
+    await ctx.cleanup();
   });
 
   it('requires authentication to book tickets or inspect booking history', async () => {

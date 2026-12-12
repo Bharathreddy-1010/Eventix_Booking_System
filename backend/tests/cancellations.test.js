@@ -24,7 +24,7 @@ describe('Booking Cancellations & Seat Restoration API (/api/bookings/:id/cancel
   let otherUserToken;
 
   beforeEach(async () => {
-    ctx = buildIsolatedTestContext((db, config) => {
+    ctx = await buildIsolatedTestContext((db, config) => {
       const authenticate = createAuthMiddleware(config);
       const eventRepository = createEventRepository(db);
       const bookingRepository = createBookingRepository(db);
@@ -52,8 +52,8 @@ describe('Booking Cancellations & Seat Restoration API (/api/bookings/:id/cancel
     otherUserToken = otherReg.body.token;
   });
 
-  afterEach(() => {
-    ctx.cleanup();
+  afterEach(async () => {
+    await ctx.cleanup();
   });
 
   it('requires authentication and validates booking ID format/existence on cancellation', async () => {
@@ -139,22 +139,24 @@ describe('Booking Cancellations & Seat Restoration API (/api/bookings/:id/cancel
       .send({ tickets: 2 });
     expect(rebookRes.status).toBe(201);
 
-    const reopenedDb = ctx.reopen();
+    const reopenedDb = await ctx.reopen();
     try {
-      const persistedBooking = reopenedDb
-        .prepare('SELECT status, cancelled_at, tickets, total_price_cents FROM bookings WHERE id = ?')
-        .get(bookingId);
+      const persistedBooking = await reopenedDb.get(
+        'SELECT status, cancelled_at, tickets, total_price_cents FROM bookings WHERE id = $1',
+        [bookingId]
+      );
       expect(persistedBooking.status).toBe('cancelled');
       expect(persistedBooking.cancelled_at).toBeTruthy();
-      expect(persistedBooking.tickets).toBe(5);
-      expect(persistedBooking.total_price_cents).toBe(400000);
+      expect(Number(persistedBooking.tickets)).toBe(5);
+      expect(Number(persistedBooking.total_price_cents)).toBe(400000);
 
-      const persistedEvent = reopenedDb
-        .prepare('SELECT seats_available FROM events WHERE id = ?')
-        .get(event.id);
-      expect(persistedEvent.seats_available).toBe(3);
+      const persistedEvent = await reopenedDb.get(
+        'SELECT seats_available FROM events WHERE id = $1',
+        [event.id]
+      );
+      expect(Number(persistedEvent.seats_available)).toBe(3);
     } finally {
-      reopenedDb.close();
+      await reopenedDb.close();
     }
   });
 
@@ -205,9 +207,10 @@ describe('Booking Cancellations & Seat Restoration API (/api/bookings/:id/cancel
       .send({ tickets: 3 });
     const bookingId = bookRes.body.booking.id;
 
-    ctx.db
-      .prepare('UPDATE events SET event_date = ? WHERE id = ?')
-      .run(pastIso(1), event.id);
+    await ctx.db.query('UPDATE events SET event_date = $1 WHERE id = $2', [
+      pastIso(1),
+      event.id,
+    ]);
 
     const cancelRes = await request(ctx.app)
       .post(`/api/bookings/${bookingId}/cancel`)

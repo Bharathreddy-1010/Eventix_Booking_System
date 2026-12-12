@@ -9,28 +9,31 @@ export function pastIso(daysAgo = 2) {
   return new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
 }
 
-/** Seed a user directly into SQLite (needed for admin accounts since public signup is user-only). */
-export function seedDirectUser(
+/** Seed a user directly into DB (needed for admin accounts or direct fixture setup). */
+export async function seedDirectUser(
   db,
   { name = 'Admin User', email = 'admin@eventix.com', password = 'AdminPass123!', role = 'admin' } = {}
 ) {
   const passwordHash = bcrypt.hashSync(password, 10);
-  const result = db
-    .prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run(name, email.trim().toLowerCase(), passwordHash, role);
+  const row = await db.get(
+    `INSERT INTO users (name, email, password_hash, role)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id, name, email, role`,
+    [name, email.trim().toLowerCase(), passwordHash, role]
+  );
 
   return {
-    id: Number(result.lastInsertRowid),
-    name,
-    email: email.trim().toLowerCase(),
+    id: Number(row.id),
+    name: row.name,
+    email: row.email,
     password,
-    role,
+    role: row.role,
   };
 }
 
 /** Seed an admin, register a regular user, and return tokens + user records for API tests. */
 export async function setupAdminAndUser(app, db) {
-  const admin = seedDirectUser(db, {
+  const admin = await seedDirectUser(db, {
     name: 'Admin User',
     email: 'admin@eventix.com',
     password: 'AdminPass123!',

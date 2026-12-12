@@ -17,7 +17,7 @@ describe('Event Search & Filtering API (/api/events/search)', () => {
   let userToken;
 
   beforeEach(async () => {
-    ctx = buildIsolatedTestContext((db, config) => {
+    ctx = await buildIsolatedTestContext((db, config) => {
       const authenticate = createAuthMiddleware(config);
       return {
         authRouter: createAuthRouter({ db, config, authenticate }),
@@ -78,8 +78,8 @@ describe('Event Search & Filtering API (/api/events/search)', () => {
     });
   });
 
-  afterEach(() => {
-    ctx.cleanup();
+  afterEach(async () => {
+    await ctx.cleanup();
   });
 
   it('requires authentication to search events', async () => {

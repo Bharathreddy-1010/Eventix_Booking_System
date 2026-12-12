@@ -1,33 +1,44 @@
-export function createUserRepository(db) {
-  const insertStmt = db.prepare(`
-    INSERT INTO users (name, email, password_hash, role)
-    VALUES (@name, @email, @passwordHash, @role)
-  `);
+import { toIsoTimestamp } from '../database/sqlHelpers.js';
 
-  const findByEmailStmt = db.prepare(`
-    SELECT id, name, email, password_hash, role, created_at
-    FROM users
-    WHERE email = ? COLLATE NOCASE
-  `);
-
-  const findByIdStmt = db.prepare(`
-    SELECT id, name, email, role, created_at
-    FROM users
-    WHERE id = ?
-  `);
-
+function mapUserRow(row) {
+  if (!row) return null;
   return {
-    create({ name, email, passwordHash, role = 'user' }) {
-      const result = insertStmt.run({ name, email, passwordHash, role });
-      return findByIdStmt.get(result.lastInsertRowid);
+    ...row,
+    id: Number(row.id),
+    created_at: toIsoTimestamp(row.created_at),
+  };
+}
+
+export function createUserRepository(db) {
+  return {
+    async create({ name, email, passwordHash, role = 'user' }) {
+      const row = await db.get(
+        `INSERT INTO users (name, email, password_hash, role)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, name, email, role, created_at`,
+        [name, email, passwordHash, role]
+      );
+      return mapUserRow(row);
     },
 
-    findByEmail(email) {
-      return findByEmailStmt.get(email) || null;
+    async findByEmail(email) {
+      const row = await db.get(
+        `SELECT id, name, email, password_hash, role, created_at
+         FROM users
+         WHERE LOWER(email) = LOWER($1)`,
+        [email]
+      );
+      return mapUserRow(row);
     },
 
-    findPublicById(id) {
-      return findByIdStmt.get(id) || null;
+    async findPublicById(id) {
+      const row = await db.get(
+        `SELECT id, name, email, role, created_at
+         FROM users
+         WHERE id = $1`,
+        [id]
+      );
+      return mapUserRow(row);
     },
   };
 }

@@ -3,21 +3,46 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { errorHandler } from './middleware/errorHandler.js';
 
-export function createApp({ db, config, routes = {} }) {
+function resolveCorsOptions(corsOriginConfig) {
+  const raw = typeof corsOriginConfig === 'string' ? corsOriginConfig.trim() : '';
+  if (!raw || raw === '*') {
+    return { origin: true, credentials: true };
+  }
+
+  const allowedOrigins = raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return {
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+    },
+    credentials: true,
+  };
+}
+
+export function createApp({ db, config, routes = {}, beforeRequest = null }) {
   const app = express();
 
   app.use(helmet());
-  app.use(
-    cors({
-      origin: config.corsOrigin,
-      credentials: true,
-    })
-  );
+  app.use(cors(resolveCorsOptions(config.corsOrigin)));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok', service: 'eventix-api' });
   });
+
+  if (beforeRequest) {
+    app.use((req, res, next) => {
+      Promise.resolve(beforeRequest(req, res))
+        .then(() => next())
+        .catch(next);
+    });
+  }
 
   if (routes.authRouter) {
     app.use('/api/auth', routes.authRouter);

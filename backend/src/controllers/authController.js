@@ -1,26 +1,26 @@
 export function createAuthController(authService) {
   return {
-    register(req, res, next) {
+    async register(req, res, next) {
       try {
-        const result = authService.register(req.body || {});
+        const result = await authService.register(req.body || {});
         res.status(201).json(result);
       } catch (err) {
         next(err);
       }
     },
 
-    login(req, res, next) {
+    async login(req, res, next) {
       try {
-        const result = authService.login(req.body || {});
+        const result = await authService.login(req.body || {});
         res.status(200).json(result);
       } catch (err) {
         next(err);
       }
     },
 
-    me(req, res, next) {
+    async me(req, res, next) {
       try {
-        const user = authService.getProfile(req.user.id);
+        const user = await authService.getProfile(req.user.id);
         res.status(200).json({ user });
       } catch (err) {
         next(err);

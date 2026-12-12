@@ -1,62 +1,62 @@
 export function createEventController(eventService) {
   return {
-    listUpcoming(_req, res, next) {
+    async listUpcoming(_req, res, next) {
       try {
-        const events = eventService.listUpcoming();
+        const events = await eventService.listUpcoming();
         res.status(200).json({ events });
       } catch (err) {
         next(err);
       }
     },
 
-    search(req, res, next) {
+    async search(req, res, next) {
       try {
-        const events = eventService.search(req.query);
+        const events = await eventService.search(req.query);
         res.status(200).json({ events });
       } catch (err) {
         next(err);
       }
     },
 
-    getById(req, res, next) {
+    async getById(req, res, next) {
       try {
-        const event = eventService.getById(req.params.id);
+        const event = await eventService.getById(req.params.id);
         res.status(200).json({ event });
       } catch (err) {
         next(err);
       }
     },
 
-    create(req, res, next) {
+    async create(req, res, next) {
       try {
-        const event = eventService.create(req.body || {});
+        const event = await eventService.create(req.body || {});
         res.status(201).json({ event });
       } catch (err) {
         next(err);
       }
     },
 
-    update(req, res, next) {
+    async update(req, res, next) {
       try {
-        const event = eventService.update(req.params.id, req.body || {});
+        const event = await eventService.update(req.params.id, req.body || {});
         res.status(200).json({ event });
       } catch (err) {
         next(err);
       }
     },
 
-    addSeats(req, res, next) {
+    async addSeats(req, res, next) {
       try {
-        const event = eventService.addSeats(req.params.id, req.body || {});
+        const event = await eventService.addSeats(req.params.id, req.body || {});
         res.status(200).json({ event });
       } catch (err) {
         next(err);
       }
     },
 
-    remove(req, res, next) {
+    async remove(req, res, next) {
       try {
-        const result = eventService.delete(req.params.id);
+        const result = await eventService.delete(req.params.id);
         res.status(200).json(result);
       } catch (err) {
         next(err);

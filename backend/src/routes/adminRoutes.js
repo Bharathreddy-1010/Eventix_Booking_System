@@ -14,28 +14,28 @@ export function createAdminRouter({ db, authenticate }) {
   const router = Router();
   router.use(authenticate, requireRole('admin'));
 
-  router.get('/events', (_req, res, next) => {
+  router.get('/events', async (_req, res, next) => {
     try {
-      const events = eventService.listAllAdmin();
+      const events = await eventService.listAllAdmin();
       res.status(200).json({ events });
     } catch (err) {
       next(err);
     }
   });
 
-  router.get('/stats', (_req, res, next) => {
+  router.get('/stats', async (_req, res, next) => {
     try {
-      const stats = bookingService.getAdminStats();
+      const stats = await bookingService.getAdminStats();
       res.status(200).json({ stats });
     } catch (err) {
       next(err);
     }
   });
 
-  router.get('/bookings', (req, res, next) => {
+  router.get('/bookings', async (req, res, next) => {
     try {
       const limit = Math.min(Math.max(Number(req.query.limit) || 25, 1), 100);
-      const bookings = bookingService.getRecentBookings(limit);
+      const bookings = await bookingService.getRecentBookings(limit);
       res.status(200).json({ bookings });
     } catch (err) {
       next(err);

@@ -81,16 +81,16 @@ export function createAuthService({ userRepository, config }) {
   }
 
   return {
-    register(payload = {}) {
+    async register(payload = {}) {
       const { cleanName, cleanEmail, rawPassword, cleanRole } = validateRegistrationInput(payload);
 
-      const existing = userRepository.findByEmail(cleanEmail);
+      const existing = await userRepository.findByEmail(cleanEmail);
       if (existing) {
         throw new ConflictError('An account with this email already exists');
       }
 
       const passwordHash = bcrypt.hashSync(rawPassword, SALT_ROUNDS);
-      const user = userRepository.create({
+      const user = await userRepository.create({
         name: cleanName,
         email: cleanEmail,
         passwordHash,
@@ -101,7 +101,7 @@ export function createAuthService({ userRepository, config }) {
       return { user: sanitizeUser(user), token };
     },
 
-    login({ email, password } = {}) {
+    async login({ email, password } = {}) {
       const cleanEmail = normalizeEmail(email);
       const rawPassword = typeof password === 'string' ? password : '';
 
@@ -109,7 +109,7 @@ export function createAuthService({ userRepository, config }) {
         throw new BadRequestError('Email and password are required');
       }
 
-      const userRecord = userRepository.findByEmail(cleanEmail);
+      const userRecord = await userRepository.findByEmail(cleanEmail);
       if (!userRecord || !bcrypt.compareSync(rawPassword, userRecord.password_hash)) {
         throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
       }
@@ -119,8 +119,8 @@ export function createAuthService({ userRepository, config }) {
       return { user, token };
     },
 
-    getProfile(userId) {
-      const user = userRepository.findPublicById(userId);
+    async getProfile(userId) {
+      const user = await userRepository.findPublicById(userId);
       if (!user) {
         throw new UnauthorizedError('User account no longer exists');
       }

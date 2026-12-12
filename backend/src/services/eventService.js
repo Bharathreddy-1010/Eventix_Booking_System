@@ -113,9 +113,9 @@ function parseSearchCriteria(query = {}) {
 
 export function createEventService({ eventRepository }) {
   /** Parse an event ID and fetch its record, throwing NotFoundError if absent. */
-  function requireExistingEvent(rawId) {
+  async function requireExistingEvent(rawId) {
     const id = parsePositiveId(rawId);
-    const existing = eventRepository.findById(id);
+    const existing = await eventRepository.findById(id);
     if (!existing) {
       throw new NotFoundError('Event not found');
     }
@@ -143,7 +143,7 @@ export function createEventService({ eventRepository }) {
       });
     },
 
-    create(payload = {}) {
+    async create(payload = {}) {
       const eventCode =
         typeof payload.event_code === 'string' ? payload.event_code.trim().toUpperCase() : '';
       const name = typeof payload.name === 'string' ? payload.name.trim() : '';
@@ -174,7 +174,7 @@ export function createEventService({ eventRepository }) {
           ? parseWholeSeats(payload.total_seats, { min: seatsAvailable, fieldName: 'total_seats' })
           : seatsAvailable;
 
-      const duplicate = eventRepository.findByCode(eventCode);
+      const duplicate = await eventRepository.findByCode(eventCode);
       if (duplicate) {
         throw new ConflictError(`An event with event code "${eventCode}" already exists`);
       }
@@ -193,8 +193,8 @@ export function createEventService({ eventRepository }) {
       });
     },
 
-    update(rawId, payload = {}) {
-      const existing = requireExistingEvent(rawId);
+    async update(rawId, payload = {}) {
+      const existing = await requireExistingEvent(rawId);
       const id = existing.id;
 
       const eventCode =
@@ -206,7 +206,7 @@ export function createEventService({ eventRepository }) {
       }
 
       if (eventCode.toLowerCase() !== existing.event_code.toLowerCase()) {
-        const collision = eventRepository.findByCode(eventCode);
+        const collision = await eventRepository.findByCode(eventCode);
         if (collision && collision.id !== id) {
           throw new ConflictError(`An event with event code "${eventCode}" already exists`);
         }
@@ -273,8 +273,8 @@ export function createEventService({ eventRepository }) {
       });
     },
 
-    addSeats(rawId, payload = {}) {
-      const existing = requireExistingEvent(rawId);
+    async addSeats(rawId, payload = {}) {
+      const existing = await requireExistingEvent(rawId);
       const seats = parseWholeSeats(payload.seats, { min: 1, fieldName: 'seats' });
       if (!Number.isSafeInteger(existing.total_seats + seats)) {
         throw new BadRequestError('Added seats exceed maximum supported capacity');
@@ -282,17 +282,17 @@ export function createEventService({ eventRepository }) {
       return eventRepository.addSeats(existing.id, seats);
     },
 
-    delete(rawId) {
-      const existing = requireExistingEvent(rawId);
+    async delete(rawId) {
+      const existing = await requireExistingEvent(rawId);
       const id = existing.id;
 
-      if (eventRepository.hasBookings(id)) {
+      if (await eventRepository.hasBookings(id)) {
         throw new ConflictError(
           'Cannot delete an event that has existing bookings; cancel or archive instead'
         );
       }
 
-      eventRepository.delete(id);
+      await eventRepository.delete(id);
       return { deleted: true, id };
     },
   };
