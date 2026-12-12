@@ -7,6 +7,7 @@ import {
 } from '../utils/errors.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_ROLES = new Set(['user', 'admin']);
 const SALT_ROUNDS = 10;
 const MIN_NAME_LENGTH = 2;
 const MIN_PASSWORD_LENGTH = 6;
@@ -19,10 +20,29 @@ function isValidEmail(email) {
   return EMAIL_REGEX.test(email) && !email.includes('..');
 }
 
-function validateRegistrationInput({ name, email, password }) {
+/** Normalize and validate an optional signup role, defaulting omitted/empty values to 'user'. */
+function normalizeRole(rawRole) {
+  if (rawRole === undefined) {
+    return 'user';
+  }
+  if (typeof rawRole !== 'string') {
+    throw new BadRequestError("Role must be either 'user' or 'admin'");
+  }
+  const normalized = rawRole.trim().toLowerCase();
+  if (!normalized) {
+    return 'user';
+  }
+  if (!ALLOWED_ROLES.has(normalized)) {
+    throw new BadRequestError("Role must be either 'user' or 'admin'");
+  }
+  return normalized;
+}
+
+function validateRegistrationInput({ name, email, password, role }) {
   const cleanName = typeof name === 'string' ? name.trim() : '';
   const cleanEmail = normalizeEmail(email);
   const rawPassword = typeof password === 'string' ? password : '';
+  const cleanRole = normalizeRole(role);
 
   if (cleanName.length < MIN_NAME_LENGTH) {
     throw new BadRequestError(`Name must be at least ${MIN_NAME_LENGTH} characters long`);
@@ -34,7 +54,7 @@ function validateRegistrationInput({ name, email, password }) {
     throw new BadRequestError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long`);
   }
 
-  return { cleanName, cleanEmail, rawPassword };
+  return { cleanName, cleanEmail, rawPassword, cleanRole };
 }
 
 export function createAuthService({ userRepository, config }) {
@@ -62,21 +82,7 @@ export function createAuthService({ userRepository, config }) {
 
   return {
     register(payload = {}) {
-      const { cleanName, cleanEmail, rawPassword } = validateRegistrationInput(payload);
-
-      let role = 'user';
-      if (payload.role !== undefined) {
-        if (typeof payload.role !== 'string') {
-          throw new BadRequestError("Role must be either 'user' or 'admin'");
-        }
-        const normalizedRole = payload.role.trim().toLowerCase();
-        if (normalizedRole) {
-          if (normalizedRole !== 'user' && normalizedRole !== 'admin') {
-            throw new BadRequestError("Role must be either 'user' or 'admin'");
-          }
-          role = normalizedRole;
-        }
-      }
+      const { cleanName, cleanEmail, rawPassword, cleanRole } = validateRegistrationInput(payload);
 
       const existing = userRepository.findByEmail(cleanEmail);
       if (existing) {
@@ -88,7 +94,7 @@ export function createAuthService({ userRepository, config }) {
         name: cleanName,
         email: cleanEmail,
         passwordHash,
-        role,
+        role: cleanRole,
       });
 
       const token = signToken(user);
