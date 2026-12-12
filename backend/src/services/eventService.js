@@ -67,7 +67,7 @@ function parsePriceCents(rawPrice, fieldName = 'ticket_price') {
 function parseWholeSeats(rawSeats, { min = 0, fieldName = 'seats_available' } = {}) {
   const errorMessage = `${fieldName} must be a whole number of at least ${min}`;
   const num = parseStrictNumber(rawSeats, errorMessage);
-  if (!Number.isInteger(num) || num < min) {
+  if (!Number.isSafeInteger(num) || num < min) {
     throw new BadRequestError(errorMessage);
   }
   return num;
