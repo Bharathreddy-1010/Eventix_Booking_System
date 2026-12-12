@@ -14,6 +14,7 @@ export function getConfig() {
     nodeEnv: process.env.NODE_ENV || 'development',
     jwtSecret: process.env.JWT_SECRET || 'eventix-dev-secret-change-in-production',
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    databaseUrl: process.env.DATABASE_URL ? process.env.DATABASE_URL.trim() : '',
     dbPath: process.env.DB_PATH
       ? path.resolve(backendRoot, process.env.DB_PATH)
       : path.join(backendRoot, 'data', 'eventix.sqlite'),

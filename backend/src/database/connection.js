@@ -1,25 +1,13 @@
 import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createPostgresClient } from './postgresClient.js';
+import { createSqliteClient, resolvePersistentDbPath } from './sqliteClient.js';
 
-/** Validate that dbFilePath points to a file-backed SQLite database (never in-memory). */
-function resolvePersistentDbPath(dbFilePath) {
-  const normalizedPath = typeof dbFilePath === 'string' ? dbFilePath.trim() : '';
-  const isMemoryTarget =
-    !normalizedPath ||
-    normalizedPath === ':memory:' ||
-    normalizedPath.includes(':memory:') ||
-    normalizedPath.includes('mode=memory');
-
-  if (isMemoryTarget) {
-    throw new Error('A persistent file-backed SQLite database path is required.');
-  }
-
-  return normalizedPath;
-}
+export { resolvePersistentDbPath };
 
 /**
- * Opens a file-backed SQLite database connection configured for concurrency and data integrity.
+ * Opens a synchronous file-backed SQLite database connection (legacy helper for sync tests).
  * Never uses an in-memory database.
  */
 export function createDatabaseConnection(dbFilePath) {
@@ -37,4 +25,17 @@ export function createDatabaseConnection(dbFilePath) {
   db.pragma('synchronous = NORMAL');
 
   return db;
+}
+
+/**
+ * Opens the configured async database client:
+ * - PostgreSQL (Neon / Supabase / any postgres:// URL) when databaseUrl is supplied
+ * - Persistent file-backed SQLite fallback when dbPath is supplied
+ */
+export async function createDatabaseClient({ databaseUrl, dbPath } = {}) {
+  const trimmedUrl = typeof databaseUrl === 'string' ? databaseUrl.trim() : '';
+  if (trimmedUrl) {
+    return createPostgresClient(trimmedUrl);
+  }
+  return createSqliteClient(dbPath);
 }
