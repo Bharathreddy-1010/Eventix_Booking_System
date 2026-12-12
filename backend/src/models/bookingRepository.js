@@ -184,9 +184,10 @@ export function createBookingRepository(db) {
     db.prepare(
       `UPDATE events
        SET seats_available = seats_available + ?,
+           total_seats = MAX(total_seats, seats_available + ?),
            updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
        WHERE id = ?`
-    ).run(booking.tickets, booking.event_id);
+    ).run(booking.tickets, booking.tickets, booking.event_id);
 
     return mapBookingRow(getBookingWithEventStmt.get(bookingId));
   });
