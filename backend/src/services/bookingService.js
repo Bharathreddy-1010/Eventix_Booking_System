@@ -8,7 +8,7 @@ function parsePositiveInt(value, fieldName) {
     throw new BadRequestError(`${fieldName} must be a whole number of at least 1`);
   }
   const num = Number(value);
-  if (!Number.isInteger(num) || num < 1) {
+  if (!Number.isSafeInteger(num) || num < 1) {
     throw new BadRequestError(`${fieldName} must be a whole number of at least 1`);
   }
   return num;

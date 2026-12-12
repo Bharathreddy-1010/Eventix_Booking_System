@@ -97,6 +97,10 @@ export function createBookingRepository(db) {
       throw new BadRequestError('Past or already started events cannot be booked');
     }
 
+    if (event.seats_available <= 0) {
+      throw new ConflictError('This event is sold out', 'EVENT_SOLD_OUT');
+    }
+
     if (event.seats_available < tickets) {
       throw new ConflictError(
         `Only ${event.seats_available} seat(s) available for this event`
