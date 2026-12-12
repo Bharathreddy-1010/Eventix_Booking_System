@@ -39,13 +39,18 @@ function mapBookingRow(row) {
   return booking;
 }
 
+/** Return true when an event start timestamp is at or before the current instant. */
+function hasEventStarted(eventDateIso, nowIso) {
+  return new Date(eventDateIso).getTime() <= Date.parse(nowIso);
+}
+
 /** Verify an event exists, has not started, and has sufficient seats for booking. */
 function assertEventBookable(event, tickets, nowIso) {
   if (!event) {
     throw new NotFoundError('Event not found');
   }
 
-  if (new Date(event.event_date).getTime() <= Date.parse(nowIso)) {
+  if (hasEventStarted(event.event_date, nowIso)) {
     throw new BadRequestError('Past or already started events cannot be booked');
   }
 
@@ -57,6 +62,25 @@ function assertEventBookable(event, tickets, nowIso) {
     throw new ConflictError(
       `Only ${event.seats_available} seat(s) available for this event`
     );
+  }
+}
+
+/** Verify booking existence, caller ownership, confirmed status, and pre-event cutoff. */
+function assertBookingCancellable(booking, userId, nowIso) {
+  if (!booking) {
+    throw new NotFoundError('Booking not found');
+  }
+
+  if (booking.user_id !== userId) {
+    throw new ForbiddenError('Only the booking owner can cancel this booking');
+  }
+
+  if (booking.status === 'cancelled') {
+    throw new ConflictError('This booking is already cancelled');
+  }
+
+  if (hasEventStarted(booking.event_date, nowIso)) {
+    throw new BadRequestError('Bookings cannot be cancelled after the event has started');
   }
 }
 
@@ -152,21 +176,7 @@ export function createBookingRepository(db) {
       )
       .get(bookingId);
 
-    if (!booking) {
-      throw new NotFoundError('Booking not found');
-    }
-
-    if (booking.user_id !== userId) {
-      throw new ForbiddenError('Only the booking owner can cancel this booking');
-    }
-
-    if (booking.status === 'cancelled') {
-      throw new ConflictError('This booking is already cancelled');
-    }
-
-    if (new Date(booking.event_date).getTime() <= Date.parse(nowIso)) {
-      throw new BadRequestError('Bookings cannot be cancelled after the event has started');
-    }
+    assertBookingCancellable(booking, userId, nowIso);
 
     const cancelRes = db
       .prepare(
