@@ -36,6 +36,15 @@ function parseIsoDate(rawDate, fieldName = 'event_date') {
 }
 
 function parsePriceCents(rawPrice) {
+  if (
+    rawPrice === null ||
+    rawPrice === undefined ||
+    typeof rawPrice === 'boolean' ||
+    (typeof rawPrice === 'string' && !rawPrice.trim()) ||
+    (typeof rawPrice !== 'number' && typeof rawPrice !== 'string')
+  ) {
+    throw new BadRequestError('ticket_price must be a non-negative number');
+  }
   const num = Number(rawPrice);
   if (!Number.isFinite(num) || num < 0) {
     throw new BadRequestError('ticket_price must be a non-negative number');
@@ -44,6 +53,15 @@ function parsePriceCents(rawPrice) {
 }
 
 function parseWholeSeats(rawSeats, { min = 0, fieldName = 'seats_available' } = {}) {
+  if (
+    rawSeats === null ||
+    rawSeats === undefined ||
+    typeof rawSeats === 'boolean' ||
+    (typeof rawSeats === 'string' && !rawSeats.trim()) ||
+    (typeof rawSeats !== 'number' && typeof rawSeats !== 'string')
+  ) {
+    throw new BadRequestError(`${fieldName} must be a whole number of at least ${min}`);
+  }
   const num = Number(rawSeats);
   if (!Number.isInteger(num) || num < min) {
     throw new BadRequestError(`${fieldName} must be a whole number of at least ${min}`);
