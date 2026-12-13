@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
 import { ModalDialog } from '../components/ModalDialog';
 import { CoverImagePicker } from '../components/CoverImagePicker';
+import { DateTimePickerField } from '../components/DateTimePickerField';
 import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import { getDefaultCoverForCategory } from '../data/coverImages';
 import type { AdminStats, BookingItem, EventCategory, EventItem, EventPayload } from '../types';
@@ -129,6 +130,10 @@ export function AdminDashboardPage() {
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    if (!formState.event_date || Number.isNaN(new Date(formState.event_date).getTime())) {
+      setFormError('Please select a valid event date and time.');
+      return;
+    }
     setSavingEvent(true);
     try {
       const payload: EventPayload = {
@@ -568,22 +573,12 @@ export function AdminDashboardPage() {
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="evt-date"
-                className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-secondary)]"
-              >
-                Date &amp; Time
-              </label>
-              <input
-                id="evt-date"
-                type="datetime-local"
-                required
-                value={formState.event_date}
-                onChange={(e) => setFormState((s) => ({ ...s, event_date: e.target.value }))}
-                className="input-editorial"
-              />
-            </div>
+            <DateTimePickerField
+              id="evt-date"
+              label="Date & Time"
+              value={formState.event_date}
+              onChange={(next) => setFormState((s) => ({ ...s, event_date: next }))}
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

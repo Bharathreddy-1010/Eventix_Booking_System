@@ -80,8 +80,17 @@ const FALLBACK_IMAGES: Record<EventCategory, string> = {
 };
 
 export function getEventImageUrl(imageUrl: string, category: EventCategory): string {
-  if (imageUrl && imageUrl.trim()) {
-    return imageUrl;
+  const trimmed = imageUrl?.trim();
+  if (trimmed) {
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
+    if (trimmed.startsWith('/api/') && /^https?:\/\//i.test(apiBase)) {
+      try {
+        return `${new URL(apiBase).origin}${trimmed}`;
+      } catch {
+        return trimmed;
+      }
+    }
+    return trimmed;
   }
   return FALLBACK_IMAGES[category] || FALLBACK_IMAGES.concert;
 }

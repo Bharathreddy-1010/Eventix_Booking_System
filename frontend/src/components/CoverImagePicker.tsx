@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { Loader2, Upload } from 'lucide-react';
 import { EVENT_COVER_IMAGES } from '../data/coverImages';
+import { uploadApi } from '../services/uploadApi';
+import { getEventImageUrl } from '../utils/formatters';
 import type { EventCategory } from '../types';
 
 interface CoverImagePickerProps {
@@ -16,8 +19,11 @@ const FILTER_TABS: Array<{ id: 'all' | EventCategory; label: string }> = [
 ];
 
 export function CoverImagePicker({ value, onChange }: CoverImagePickerProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [filter, setFilter] = useState<'all' | EventCategory>('all');
-  const [showCustomUrl, setShowCustomUrl] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadedName, setUploadedName] = useState<string | null>(null);
 
   const visibleImages =
     filter === 'all'
@@ -25,55 +31,92 @@ export function CoverImagePicker({ value, onChange }: CoverImagePickerProps) {
       : EVENT_COVER_IMAGES.filter((img) => img.category === filter);
 
   const selectedOption = EVENT_COVER_IMAGES.find((img) => img.url === value);
+  const isUploadedCover = Boolean(value && value.startsWith('/api/uploads/'));
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const uploaded = await uploadApi.uploadCoverImage(file);
+      setUploadedName(file.name);
+      onChange(uploaded.url);
+    } catch (err: unknown) {
+      const axiosMsg = (err as { response?: { data?: { message?: string } } })?.response?.data
+        ?.message;
+      const msg =
+        axiosMsg || (err instanceof Error ? err.message : 'Failed to upload image');
+      setUploadError(msg);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[13px] font-medium text-[var(--color-ink-secondary)]">
-          Choose Cover Image ({EVENT_COVER_IMAGES.length} available)
+          Choose Cover Image ({EVENT_COVER_IMAGES.length} presets or upload)
         </span>
-        <button
-          type="button"
-          onClick={() => setShowCustomUrl((prev) => !prev)}
-          className="text-[13px] font-medium text-[var(--color-accent)] hover:underline underline-offset-2"
-        >
-          {showCustomUrl ? 'Hide custom URL' : 'Or enter custom URL'}
-        </button>
+        <div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleFileChange}
+            className="hidden"
+            aria-label="Upload cover image from device"
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-accent)] transition-colors hover:bg-[var(--color-accent)] hover:text-[var(--color-on-accent)] disabled:opacity-60"
+          >
+            {uploading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {uploading ? 'Uploading...' : 'Upload Image'}
+          </button>
+        </div>
       </div>
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="rounded-[6px] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-2 text-[13px] text-[var(--color-danger-ink)]"
+        >
+          {uploadError}
+        </div>
+      )}
 
       {/* Selected Cover Preview */}
       {value && (
         <div className="flex items-center gap-3 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-2.5">
           <img
-            src={value}
+            src={getEventImageUrl(value, 'concert')}
             alt="Selected event cover preview"
             className="h-12 w-20 shrink-0 rounded-[6px] border border-[var(--color-border)] object-cover"
           />
           <div className="min-w-0 flex-1">
             <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-eyebrow)]">
-              Selected Cover
+              {isUploadedCover ? 'Uploaded Cover' : 'Selected Cover'}
             </div>
             <div className="truncate text-[14px] text-[var(--color-ink)]">
-              {selectedOption ? selectedOption.label : value}
+              {selectedOption
+                ? selectedOption.label
+                : isUploadedCover
+                  ? uploadedName || 'Uploaded image'
+                  : value}
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Optional Custom URL Override */}
-      {showCustomUrl && (
-        <div>
-          <label htmlFor="evt-image" className="visually-hidden">
-            Custom Cover Image URL
-          </label>
-          <input
-            id="evt-image"
-            type="text"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="https://... or /images/covers/concert-01.jpg"
-            className="input-editorial"
-          />
         </div>
       )}
 
@@ -117,7 +160,10 @@ export function CoverImagePicker({ value, onChange }: CoverImagePickerProps) {
               type="button"
               aria-pressed={isSelected}
               aria-label={`Select cover: ${img.label}`}
-              onClick={() => onChange(img.url)}
+              onClick={() => {
+                setUploadError(null);
+                onChange(img.url);
+              }}
               className={`group relative overflow-hidden rounded-[6px] border text-left transition-colors ${
                 isSelected
                   ? 'border-2 border-[var(--color-accent)]'
