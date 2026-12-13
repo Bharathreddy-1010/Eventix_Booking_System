@@ -90,6 +90,21 @@ describe('Event Cover Image Upload API (/api/uploads)', () => {
     expect(imgRes.headers['cross-origin-resource-policy']).toBe('cross-origin');
     expect(imgRes.headers['x-content-type-options']).toBe('nosniff');
     expect(Buffer.compare(imgRes.body, Buffer.from(SAMPLE_PNG_BASE64, 'base64'))).toBe(0);
+
+    // Reopen persisted database and confirm uploaded image still resolves cleanly
+    const reopenedDb = await ctx.reopen();
+    try {
+      const persistedRow = await reopenedDb.get(
+        'SELECT id, mime_type FROM uploaded_images WHERE id = $1',
+        [uploadRes.body.image.id]
+      );
+      expect(persistedRow).toMatchObject({
+        id: uploadRes.body.image.id,
+        mime_type: 'image/png',
+      });
+    } finally {
+      await reopenedDb.close();
+    }
   });
 
   it('rejects unsupported MIME types (e.g. svg/html), malformed payloads, and images over 2MB', async () => {

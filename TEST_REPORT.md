@@ -12,11 +12,11 @@
 
 | Metric | Result |
 |---|---|
-| Test Files Passed | **11 / 11** |
-| Total Tests Executed & Passed | **80 / 80** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
+| Test Files Passed | **12 / 12** |
+| Total Tests Executed & Passed | **83 / 83** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
 | Failed Tests | **0** |
 | Skipped Tests | **0** |
-| Total Duration | **17.88s** |
+| Total Duration | **21.62s** |
 
 > **PostgreSQL Verification Run:** Running `TEST_DATABASE_URL=postgresql://postgres@localhost:55432/postgres npm --prefix backend test` against a live local PostgreSQL cluster (verified at `702fb00` prior to AI assistant addition) passed **9 / 9** files and **63 / 63** tests (`13.80s`), including `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`.
 
@@ -137,6 +137,11 @@
 - `isolates NaviBoo AI assistant admin listings, stats, bookings, and mutations per admin JWT`
 - `assigns seeded default events to the primary seeded admin so newly signed-up admins do not inherit them`
 
+### 12. `tests/uploads.test.js` (3 / 3 passed — 852ms)
+- `requires authentication and admin role to upload cover images`
+- `stores uploaded admin cover image persistently and serves it publicly to other users`
+- `rejects unsupported MIME types (e.g. svg/html), malformed payloads, and images over 2MB`
+
 ---
 
 ## TDD Progression History (Red → Green → Refactor)
@@ -158,12 +163,13 @@
 | 12. Vercel Same-Host Production Alias CORS Fix | `8f9ea8a` | `702fb00` | — |
 | 13. NaviBoo AI Assistant & Groq NLU API | `59a250a` | `a1f3442` | `a1f3442` *(+ UI `ca1652c`)* |
 | 14. Multi-Admin JWT Ownership Isolation | `17e4615` | `0f90bfb` | *Deduplicated admin stats/event SQL (`80 / 80` passing)* |
+| 15. DB-Backed Cover Image Upload (`/api/uploads`) | `0595f7c` | `7f79b2c` | *Added persisted DB reopen verification (`83 / 83` passing)* |
 
 ---
 
 ## Frontend Build & Type Check
 
-- `npm --prefix frontend run build` (`tsc -b && vite build`): **Passed** (`1,704` modules transformed in `1.36s`, `0` TypeScript errors).
+- `npm --prefix frontend run build` (`tsc -b && vite build`): **Passed** (`1,706` modules transformed in `1.59s`, `0` TypeScript errors).
 
 ## Initial Local Full-Stack Integration Check (Baseline Milestone)
 
