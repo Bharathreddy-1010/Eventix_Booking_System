@@ -5,6 +5,7 @@ import { createEventRouter } from './routes/eventRoutes.js';
 import { createBookingRouter } from './routes/bookingRoutes.js';
 import { createAdminRouter } from './routes/adminRoutes.js';
 import { createAssistantRouter } from './routes/assistantRoutes.js';
+import { createUploadRouter } from './routes/uploadRoutes.js';
 import { createEventRepository } from './models/eventRepository.js';
 import { createBookingRepository } from './models/bookingRepository.js';
 import { createBookingService } from './services/bookingService.js';
@@ -28,6 +29,7 @@ export function buildEventixApp({ db, config, beforeRequest = null, fetchFn = nu
       bookingRouter: createBookingRouter({ authenticate, bookingController }),
       adminRouter: createAdminRouter({ db, authenticate }),
       assistantRouter: createAssistantRouter({ db, authenticate, config, fetchFn }),
+      uploadRouter: createUploadRouter({ db, authenticate }),
     },
   });
 }

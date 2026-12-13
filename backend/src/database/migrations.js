@@ -39,6 +39,15 @@ const SQLITE_SCHEMA = `
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE RESTRICT
   );
 
+  CREATE TABLE IF NOT EXISTS uploaded_images (
+    id TEXT PRIMARY KEY,
+    uploaded_by INTEGER,
+    mime_type TEXT NOT NULL,
+    data_base64 TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_events_event_date ON events(event_date);
   CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);
   CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
@@ -88,6 +97,14 @@ const POSTGRES_SCHEMA = `
     booking_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
     cancelled_at TIMESTAMPTZ
+  );
+
+  CREATE TABLE IF NOT EXISTS uploaded_images (
+    id TEXT PRIMARY KEY,
+    uploaded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    mime_type TEXT NOT NULL,
+    data_base64 TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 
   CREATE INDEX IF NOT EXISTS idx_events_event_date ON events(event_date);

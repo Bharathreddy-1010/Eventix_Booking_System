@@ -41,7 +41,7 @@ export function createApp({ db, config, routes = {}, beforeRequest = null }) {
 
   app.use(helmet());
   app.use(cors(createCorsDelegate(config.corsOrigin)));
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '5mb' }));
 
   app.get('/api/health', (_req, res) => {
     const rawKey = typeof config?.groqApiKey === 'string' ? config.groqApiKey.trim().replace(/^['"]|['"]$/g, '') : '';
@@ -75,6 +75,9 @@ export function createApp({ db, config, routes = {}, beforeRequest = null }) {
   }
   if (routes.assistantRouter) {
     app.use('/api/assistant', routes.assistantRouter);
+  }
+  if (routes.uploadRouter) {
+    app.use('/api/uploads', routes.uploadRouter);
   }
 
   app.use((_req, res) => {
