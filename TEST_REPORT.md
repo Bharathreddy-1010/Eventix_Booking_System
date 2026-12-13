@@ -12,8 +12,8 @@
 
 | Metric | Result |
 |---|---|
-| Test Files Passed | **10 / 10** |
-| Total Tests Executed & Passed | **73 / 73** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
+| Test Files Passed | **11 / 11** |
+| Total Tests Executed & Passed | **80 / 80** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
 | Failed Tests | **0** |
 | Skipped Tests | **0** |
 | Total Duration | **17.88s** |
@@ -128,6 +128,15 @@
 - `uses Groq API for NLU intent parsing and natural responses when GROQ_API_KEY is configured, and falls back cleanly on error`
 - `merges missing deterministic parameters when Groq returns only intent and exposes non-secret groq status on /api/health`
 
+### 11. `tests/admin-isolation.test.js` (7 / 7 passed — 2374ms)
+- `isolates /api/admin/events so each admin JWT sees only events it created`
+- `isolates /api/admin/stats and /api/admin/bookings per admin JWT account`
+- `forbids Admin B from updating, adding seats, or deleting Admin A events with 403`
+- `ignores spoofed created_by in POST body and rejects tampered JWT sub claims`
+- `keeps public event discovery open across admins while isolating user bookings and global event codes`
+- `isolates NaviBoo AI assistant admin listings, stats, bookings, and mutations per admin JWT`
+- `assigns seeded default events to the primary seeded admin so newly signed-up admins do not inherit them`
+
 ---
 
 ## TDD Progression History (Red → Green → Refactor)
@@ -148,6 +157,7 @@
 | 11. Vercel Serverless Handler & Deploy Config | `ff2a7d1` | `6ce38a3`, `e3a93f2` | — |
 | 12. Vercel Same-Host Production Alias CORS Fix | `8f9ea8a` | `702fb00` | — |
 | 13. NaviBoo AI Assistant & Groq NLU API | `59a250a` | `a1f3442` | `a1f3442` *(+ UI `ca1652c`)* |
+| 14. Multi-Admin JWT Ownership Isolation | `17e4615` | `0f90bfb` | *Deduplicated admin stats/event SQL (`80 / 80` passing)* |
 
 ---
 

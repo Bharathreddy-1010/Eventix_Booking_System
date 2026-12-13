@@ -255,44 +255,32 @@ export function createBookingRepository(db) {
 
     async getAdminStats(nowIso, ownerId = null) {
       const hasOwner = ownerId !== null && ownerId !== undefined;
+      const eventWhere = hasOwner ? 'WHERE created_by = $2' : '';
+      const eventParams = hasOwner ? [nowIso, ownerId] : [nowIso];
 
-      const eventStats = hasOwner
-        ? await db.get(
-            `SELECT
-               COUNT(*) AS total_events,
-               COALESCE(SUM(CASE WHEN ${compareTimestampExpr(dialect, 'event_date', '>', '$1')} THEN 1 ELSE 0 END), 0) AS upcoming_events
-             FROM events
-             WHERE created_by = $2`,
-            [nowIso, ownerId]
-          )
-        : await db.get(
-            `SELECT
-               COUNT(*) AS total_events,
-               COALESCE(SUM(CASE WHEN ${compareTimestampExpr(dialect, 'event_date', '>', '$1')} THEN 1 ELSE 0 END), 0) AS upcoming_events
-             FROM events`,
-            [nowIso]
-          );
+      const eventStats = await db.get(
+        `SELECT
+           COUNT(*) AS total_events,
+           COALESCE(SUM(CASE WHEN ${compareTimestampExpr(dialect, 'event_date', '>', '$1')} THEN 1 ELSE 0 END), 0) AS upcoming_events
+         FROM events
+         ${eventWhere}`,
+        eventParams
+      );
 
-      const bookingStats = hasOwner
-        ? await db.get(
-            `SELECT
-               COALESCE(SUM(CASE WHEN b.status = 'confirmed' THEN 1 ELSE 0 END), 0) AS confirmed_bookings,
-               COALESCE(SUM(CASE WHEN b.status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_bookings,
-               COALESCE(SUM(CASE WHEN b.status = 'confirmed' THEN b.tickets ELSE 0 END), 0) AS tickets_sold,
-               COALESCE(SUM(CASE WHEN b.status = 'confirmed' THEN b.total_price_cents ELSE 0 END), 0) AS revenue_cents
-             FROM bookings b
-             JOIN events e ON e.id = b.event_id
-             WHERE e.created_by = $1`,
-            [ownerId]
-          )
-        : await db.get(
-            `SELECT
-               COALESCE(SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END), 0) AS confirmed_bookings,
-               COALESCE(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_bookings,
-               COALESCE(SUM(CASE WHEN status = 'confirmed' THEN tickets ELSE 0 END), 0) AS tickets_sold,
-               COALESCE(SUM(CASE WHEN status = 'confirmed' THEN total_price_cents ELSE 0 END), 0) AS revenue_cents
-             FROM bookings`
-          );
+      const bookingWhere = hasOwner ? 'WHERE e.created_by = $1' : '';
+      const bookingParams = hasOwner ? [ownerId] : [];
+
+      const bookingStats = await db.get(
+        `SELECT
+           COALESCE(SUM(CASE WHEN b.status = 'confirmed' THEN 1 ELSE 0 END), 0) AS confirmed_bookings,
+           COALESCE(SUM(CASE WHEN b.status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_bookings,
+           COALESCE(SUM(CASE WHEN b.status = 'confirmed' THEN b.tickets ELSE 0 END), 0) AS tickets_sold,
+           COALESCE(SUM(CASE WHEN b.status = 'confirmed' THEN b.total_price_cents ELSE 0 END), 0) AS revenue_cents
+         FROM bookings b
+         JOIN events e ON e.id = b.event_id
+         ${bookingWhere}`,
+        bookingParams
+      );
 
       return {
         total_events: Number(eventStats?.total_events || 0),

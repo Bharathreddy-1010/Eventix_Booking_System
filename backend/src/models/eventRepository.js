@@ -144,19 +144,15 @@ export function createEventRepository(db) {
     },
 
     async findAll({ ownerId = null } = {}) {
-      if (ownerId !== null && ownerId !== undefined) {
-        const rows = await db.all(
-          `SELECT * FROM events
-           WHERE created_by = $1
-           ORDER BY ${timestampColumnExpr(dialect, 'event_date')} DESC`,
-          [ownerId]
-        );
-        return rows.map(mapEventRow);
-      }
+      const hasOwner = ownerId !== null && ownerId !== undefined;
+      const whereClause = hasOwner ? 'WHERE created_by = $1' : '';
+      const params = hasOwner ? [ownerId] : [];
 
       const rows = await db.all(
         `SELECT * FROM events
-         ORDER BY ${timestampColumnExpr(dialect, 'event_date')} DESC`
+         ${whereClause}
+         ORDER BY ${timestampColumnExpr(dialect, 'event_date')} DESC`,
+        params
       );
       return rows.map(mapEventRow);
     },

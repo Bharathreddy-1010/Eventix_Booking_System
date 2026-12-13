@@ -50,7 +50,7 @@ Eventix/
 │   │   ├── utils/           # Typed AppError classes
 │   │   ├── app.js           # Express app factory
 │   │   └── server.js        # Server entrypoint & graceful shutdown
-│   ├── tests/               # Vitest + Supertest TDD suites (10 files, 73 tests)
+│   ├── tests/               # Vitest + Supertest TDD suites (11 files, 80 tests)
 │   └── .env.example
 ├── frontend/
 │   ├── src/
@@ -74,7 +74,7 @@ Eventix/
 
 ## Features & Business Rules Enforced
 
-- **Authentication & RBAC:** JWT-protected API, bcrypt password hashing, account role selection (`user` or `admin`) on signup, and strict admin-only event/seat mutations.
+- **Authentication & RBAC:** JWT-protected API, bcrypt password hashing, account role selection (`user` or `admin`) on signup, strict per-admin event ownership (`created_by` bound to JWT `sub` claim), and cross-admin isolation across Admin Console & NaviBoo.
 - **Event Discovery & Search:** Upcoming event listing and multi-criteria search (`name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`).
 - **Unique Event Codes:** Case-insensitive uniqueness enforced at both service and database schema layers (`409 Conflict` on duplicates).
 - **Concurrency-Safe Atomic Booking:** Uses transactional `FOR UPDATE` row locking in PostgreSQL and `BEGIN IMMEDIATE` transactions + conditional seat decrement (`WHERE seats_available >= tickets`) in SQLite to prevent overselling under concurrent requests.
@@ -175,7 +175,7 @@ npm --prefix backend test
 ```
 
 Latest verified results (see [`TEST_REPORT.md`](TEST_REPORT.md)):
-- **10 / 10 test files passed, 73 / 73 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **10 / 10** NaviBoo AI & Groq NLU tests in `tests/assistant.test.js`, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant addition).
+- **11 / 11 test files passed, 80 / 80 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **10 / 10** NaviBoo AI tests and **7 / 7** multi-admin JWT isolation tests in `tests/admin-isolation.test.js`, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant/isolation additions).
 - Frontend production build (`npm --prefix frontend run build`) verified with **0 TypeScript errors**.
 
 ---
@@ -210,7 +210,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the complete screenshot
 
 ### How I Used AI
 1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#FF4B32`, full-screen video backgrounds) alongside a **Node.js + Express** clean layered architecture supporting both **PostgreSQL** (`pg`) and persistent **SQLite** (`better-sqlite3`).
-2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, atomic concurrent bookings, cancellations, seat management, database integrity, PostgreSQL SQL translation, Vercel serverless initialization, and NaviBoo AI NLU/RBAC—committing each Red, Green, and Refactor step until all **73 tests across 10 suites** passed.
+2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, atomic concurrent bookings, cancellations, seat management, database integrity, PostgreSQL SQL translation, Vercel serverless initialization, NaviBoo AI NLU, and multi-admin JWT isolation—committing each Red, Green, and Refactor step until all **80 tests across 11 suites** passed.
 3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl), [`prompts/prompts.md`](prompts/prompts.md).
 
