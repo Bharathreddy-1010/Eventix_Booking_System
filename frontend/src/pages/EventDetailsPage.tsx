@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
 import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
@@ -20,6 +21,9 @@ import {
 
 export function EventDetailsPage() {
   const { id } = useParams<{ id: string }>();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [event, setEvent] = useState<EventItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +63,17 @@ export function EventDetailsPage() {
     window.addEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
     return () => window.removeEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
   }, [id]);
+
+  useEffect(() => {
+    if (isAuthenticated && event && searchParams.get('book') === '1') {
+      const soldOutCheck = event.seats_available <= 0;
+      const startedCheck = isPastEvent(event.event_date);
+      if (!soldOutCheck && !startedCheck) {
+        setBookingOpen(true);
+      }
+      setSearchParams({}, { replace: true });
+    }
+  }, [isAuthenticated, event, searchParams, setSearchParams]);
 
   if (loading) {
     return (
@@ -207,7 +222,18 @@ export function EventDetailsPage() {
               <button
                 type="button"
                 disabled={disabled}
-                onClick={() => setBookingOpen(true)}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    navigate('/login', {
+                      state: {
+                        from: `/events/${event.id}?book=1`,
+                        authNotice: `Please sign in or create an account to book "${event.name}".`,
+                      },
+                    });
+                    return;
+                  }
+                  setBookingOpen(true);
+                }}
                 className="btn-primary px-6 py-3"
               >
                 {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book →'}

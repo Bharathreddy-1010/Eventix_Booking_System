@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage } from '../services/api';
@@ -19,6 +19,10 @@ const ACCOUNT_ROLES: ReadonlyArray<{
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectState = location.state as { from?: string; authNotice?: string } | null;
+  const redirectTo = redirectState?.from || '/';
+  const authNotice = redirectState?.authNotice;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -34,7 +38,11 @@ export function RegisterPage() {
     setIsSubmitting(true);
     try {
       const createdUser = await register(name, email, password, role);
-      navigate(createdUser.role === 'admin' ? '/admin' : '/', { replace: true });
+      if (createdUser.role === 'admin' && redirectTo === '/') {
+        navigate('/admin', { replace: true });
+      } else {
+        navigate(redirectTo, { replace: true });
+      }
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to create account'));
     } finally {
@@ -67,6 +75,15 @@ export function RegisterPage() {
               Register to explore live events and book tickets.
             </p>
           </div>
+
+          {authNotice && (
+            <div
+              role="status"
+              className="mb-5 rounded-[8px] border border-[var(--color-accent)]/40 bg-[var(--color-accent)]/10 px-4 py-3 text-[14px] font-medium text-[var(--color-ink)]"
+            >
+              {authNotice}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <fieldset aria-describedby="register-role-hint">
@@ -230,7 +247,7 @@ export function RegisterPage() {
           <div className="mt-6 space-y-2 text-[14px] text-[var(--color-ink-secondary)]">
             <p>
               Already have an account?{' '}
-              <Link to="/login" className="editorial-link">
+              <Link to="/login" state={location.state} className="editorial-link">
                 Sign in
               </Link>
             </p>

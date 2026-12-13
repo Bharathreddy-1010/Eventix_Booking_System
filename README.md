@@ -50,7 +50,7 @@ Eventix/
 │   │   ├── utils/           # Typed AppError classes
 │   │   ├── app.js           # Express app factory
 │   │   └── server.js        # Server entrypoint & graceful shutdown
-│   ├── tests/               # Vitest + Supertest TDD suites (12 files, 83 tests)
+│   ├── tests/               # Vitest + Supertest TDD suites (12 files, 85 tests)
 │   └── .env.example
 ├── frontend/
 │   ├── src/
@@ -75,7 +75,8 @@ Eventix/
 ## Features & Business Rules Enforced
 
 - **Authentication & RBAC:** JWT-protected API, bcrypt password hashing, account role selection (`user` or `admin`) on signup, strict per-admin event ownership (`created_by` bound to JWT `sub` claim), and cross-admin isolation across Admin Console & NaviBoo.
-- **Event Discovery & Search:** Upcoming event listing and multi-criteria search (`name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`).
+- **Event Discovery & Search (Guest-Friendly):** Public upcoming event listing and multi-criteria search (`name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`) without requiring login; attempting to book prompts sign-in and redirects seamlessly back to checkout.
+- **Interactive Payment Checkout Popup:** Realistic multi-step checkout window supporting **UPI** (`Google Pay`, `PhonePe`, `Paytm`, `BHIM`), **Netbanking** (major banks), **Credit / Debit Cards**, and **Wallets**, recording validated payment labels and server-generated `PAY-*` transaction references on bookings.
 - **Unique Event Codes:** Case-insensitive uniqueness enforced at both service and database schema layers (`409 Conflict` on duplicates).
 - **Concurrency-Safe Atomic Booking:** Uses transactional `FOR UPDATE` row locking in PostgreSQL and `BEGIN IMMEDIATE` transactions + conditional seat decrement (`WHERE seats_available >= tickets`) in SQLite to prevent overselling under concurrent requests.
 - **Price Snapshots & Audit Integrity:** Stores `ticket_price_at_booking`, `total_price`, and `booking_date` on every booking record.
@@ -149,14 +150,14 @@ npm run dev       # Starts Vite SPA on http://localhost:5173
 | `POST` | `/api/auth/register` | Public | Register a new `user` or `admin` account |
 | `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
 | `GET` | `/api/auth/me` | Protected | Get logged-in user profile |
-| `GET` | `/api/events` | Protected | List all upcoming events |
-| `GET` | `/api/events/search` | Protected | Search by `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` |
-| `GET` | `/api/events/:id` | Protected | Get single event details |
+| `GET` | `/api/events` | Public | List all upcoming events without requiring login |
+| `GET` | `/api/events/search` | Public | Search by `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` |
+| `GET` | `/api/events/:id` | Public | Get single event details |
 | `POST` | `/api/events` | Admin | Create a new event |
 | `PUT` | `/api/events/:id` | Admin | Update event details |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event (when no bookings exist) |
 | `POST` | `/api/events/:id/add-seats` | Admin | Add seats (`{ "seats": 50 }`) |
-| `POST` | `/api/events/:id/book` | Protected | Book tickets (`{ "tickets": 2 }`) |
+| `POST` | `/api/events/:id/book` | Protected | Book tickets with optional checkout rail (`{ "tickets": 2, "payment_method": "upi" }`) |
 | `GET` | `/api/bookings/me` | Protected | List logged-in user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Protected (Owner) | Cancel booking & restore seats |
 | `GET` | `/api/admin/events` | Admin | List all events (including past) |
@@ -177,7 +178,7 @@ npm --prefix backend test
 ```
 
 Latest verified results (see [`TEST_REPORT.md`](TEST_REPORT.md)):
-- **12 / 12 test files passed, 83 / 83 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **10 / 10** NaviBoo AI tests, **7 / 7** multi-admin JWT isolation tests in `tests/admin-isolation.test.js`, and **3 / 3** persistent DB cover upload tests in `tests/uploads.test.js`, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant/isolation/upload additions).
+- **12 / 12 test files passed, 85 / 85 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **10 / 10** NaviBoo AI tests, **7 / 7** multi-admin JWT isolation tests in `tests/admin-isolation.test.js`, **3 / 3** persistent DB cover upload tests in `tests/uploads.test.js`, public event discovery + booking payment persistence tests, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant/isolation/upload additions).
 - Frontend production build (`npm --prefix frontend run build`) verified with **0 TypeScript errors** (`1,706` modules).
 
 ---
@@ -212,7 +213,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the complete screenshot
 
 ### How I Used AI
 1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#FF4B32`, full-screen video backgrounds) alongside a **Node.js + Express** clean layered architecture supporting both **PostgreSQL** (`pg`) and persistent **SQLite** (`better-sqlite3`).
-2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, atomic concurrent bookings, cancellations, seat management, database integrity, PostgreSQL SQL translation, Vercel serverless initialization, NaviBoo AI NLU, multi-admin JWT isolation, and persistent cover uploads—committing each Red, Green, and Refactor step until all **83 tests across 12 suites** passed.
+2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, public discovery, atomic concurrent bookings with payment validation, cancellations, seat management, database integrity, PostgreSQL SQL translation, Vercel serverless initialization, NaviBoo AI NLU, multi-admin JWT isolation, and persistent cover uploads—committing each Red, Green, and Refactor step until all **85 tests across 12 suites** passed.
 3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl), [`prompts/prompts.md`](prompts/prompts.md).
 

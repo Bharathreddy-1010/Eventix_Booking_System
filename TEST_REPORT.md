@@ -13,10 +13,10 @@
 | Metric | Result |
 |---|---|
 | Test Files Passed | **12 / 12** |
-| Total Tests Executed & Passed | **83 / 83** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
+| Total Tests Executed & Passed | **85 / 85** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
 | Failed Tests | **0** |
 | Skipped Tests | **0** |
-| Total Duration | **21.62s** |
+| Total Duration | **21.68s** |
 
 > **PostgreSQL Verification Run:** Running `TEST_DATABASE_URL=postgresql://postgres@localhost:55432/postgres npm --prefix backend test` against a live local PostgreSQL cluster (verified at `702fb00` prior to AI assistant addition) passed **9 / 9** files and **63 / 63** tests (`13.80s`), including `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`.
 
@@ -43,9 +43,9 @@
 - `rejects JWT tokens missing a valid numeric sub or role claim inside authMiddleware`
 - `authenticates /api/auth/me with a valid Bearer JWT`
 
-### 2. `tests/events.test.js` (9 / 9 passed — 2079ms)
+### 2. `tests/events.test.js` (9 / 9 passed)
 **Authentication & Role Authorization**
-- `requires authentication for protected event endpoints`
+- `allows public event discovery while requiring authentication for mutations and booking`
 - `forbids non-admin users from creating, updating, deleting events, or adding seats`
 
 **Event Creation & Unique Code Validation (`POST /api/events`)**
@@ -55,21 +55,21 @@
 
 **Upcoming Events Listing & Details (`GET /api/events`, `GET /api/events/:id`)**
 - `lists only upcoming events ordered chronologically via GET /api/events`
-- `returns event details for valid IDs and 404 for unknown event IDs`
+- `returns event details publicly for valid IDs and 404 for unknown event IDs`
 
 **Event Update & Deletion (`PUT /api/events/:id`, `DELETE /api/events/:id`)**
 - `updates event details, checks unique event code case-insensitively, and rejects invalid numeric updates`
 - `deletes events cleanly and returns 404 when updating or deleting non-existent events`
 
-### 3. `tests/event-search.test.js` (6 / 6 passed — 1530ms)
-- `requires authentication to search events`
+### 3. `tests/event-search.test.js` (6 / 6 passed)
+- `allows public search and filtering of upcoming events without authentication`
 - `excludes past events from search results even when filters match`
 - `filters by event name (name or q) and venue case-insensitively`
 - `filters by category, treats ALL case-insensitively as unfiltered, and rejects invalid categories`
 - `filters by inclusive price range, date range, and combined parameters`
 - `rejects inverted price/date ranges and malformed search filter parameters with 400`
 
-### 4. `tests/bookings.test.js` (9 / 9 passed — 2771ms)
+### 4. `tests/bookings.test.js` (11 / 11 passed)
 - `requires authentication to book tickets or inspect booking history`
 - `books tickets, decrements seats, snapshots price at booking time, and computes fractional totals cleanly`
 - `rejects invalid ticket counts (0, negative, decimal, blank, boolean, non-numeric, unsafe integer) without modifying seats`
@@ -79,6 +79,8 @@
 - `prevents booking past events`
 - `handles concurrent booking requests safely without overselling seats`
 - `provides admin stats, all events, and recent bookings to admin users only`
+- `records validated payment_method, payment_label, and server payment_reference across booking history`
+- `rejects unsupported payment methods with 400 without modifying seats`
 
 ### 5. `tests/cancellations.test.js` (6 / 6 passed — 1845ms)
 - `requires authentication and validates booking ID format/existence on cancellation`
@@ -163,13 +165,15 @@
 | 12. Vercel Same-Host Production Alias CORS Fix | `8f9ea8a` | `702fb00` | — |
 | 13. NaviBoo AI Assistant & Groq NLU API | `59a250a` | `a1f3442` | `a1f3442` *(+ UI `ca1652c`)* |
 | 14. Multi-Admin JWT Ownership Isolation | `17e4615` | `0f90bfb` | *Deduplicated admin stats/event SQL (`80 / 80` passing)* |
-| 15. DB-Backed Cover Image Upload (`/api/uploads`) | `0595f7c` | `7f79b2c` | *Added persisted DB reopen verification (`83 / 83` passing)* |
+| 15. DB-Backed Cover Image Upload (`/api/uploads`) | `0595f7c` | `7f79b2c` | `df7476c` |
+| 16. Public Guest Event Discovery (`GET /api/events`) | `626974a` | `df9cc95` | — |
+| 17. Booking Payment Rail Validation & Persistence | `f48aefa` | `5bb6c2c` | `3b393b7` *(+ Checkout UI)* |
 
 ---
 
 ## Frontend Build & Type Check
 
-- `npm --prefix frontend run build` (`tsc -b && vite build`): **Passed** (`1,706` modules transformed in `1.59s`, `0` TypeScript errors).
+- `npm --prefix frontend run build` (`tsc -b && vite build`): **Passed** (`1,706` modules transformed in `1.87s`, `0` TypeScript errors).
 
 ## Initial Local Full-Stack Integration Check (Baseline Milestone)
 

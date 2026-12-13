@@ -49,6 +49,14 @@ export interface EventPayload {
   image_url?: string;
 }
 
+export type PaymentMethod = 'upi' | 'netbanking' | 'card' | 'wallet' | 'direct';
+
+export interface BookTicketPayload {
+  tickets: number;
+  payment_method?: PaymentMethod;
+  payment_label?: string;
+}
+
 export interface BookingItem {
   id: number;
   user_id: number;
@@ -59,6 +67,9 @@ export interface BookingItem {
   booking_date: string;
   status: 'confirmed' | 'cancelled';
   cancelled_at: string | null;
+  payment_method?: PaymentMethod;
+  payment_label?: string;
+  payment_reference?: string;
   event: {
     id: number;
     event_code: string;

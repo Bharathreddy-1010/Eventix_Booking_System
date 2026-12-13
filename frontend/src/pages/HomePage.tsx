@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CategoryStrip } from '../components/CategoryStrip';
 import { EventCard } from '../components/EventCard';
 import { BookingModal } from '../components/BookingModal';
@@ -22,7 +22,8 @@ const INITIAL_FILTERS: EventSearchFilters = {
 };
 
 export function HomePage() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -43,62 +44,49 @@ export function HomePage() {
       filters.max_price
   );
 
-  const loadEvents = useCallback(
-    async (activeFilters: EventSearchFilters) => {
-      if (!isAuthenticated) {
-        setEvents([]);
-        return;
-      }
+  const loadEvents = useCallback(async (activeFilters: EventSearchFilters) => {
+    setLoadingEvents(true);
+    setFetchError(null);
+    try {
+      const filtering = Boolean(
+        activeFilters.name?.trim() ||
+          activeFilters.venue?.trim() ||
+          (activeFilters.category && activeFilters.category !== 'all') ||
+          activeFilters.date_from ||
+          activeFilters.date_to ||
+          activeFilters.min_price ||
+          activeFilters.max_price
+      );
 
-      setLoadingEvents(true);
-      setFetchError(null);
-      try {
-        const filtering = Boolean(
-          activeFilters.name?.trim() ||
-            activeFilters.venue?.trim() ||
-            (activeFilters.category && activeFilters.category !== 'all') ||
-            activeFilters.date_from ||
-            activeFilters.date_to ||
-            activeFilters.min_price ||
-            activeFilters.max_price
-        );
-
-        const data = filtering
-          ? await eventApi.search(activeFilters)
-          : await eventApi.listUpcoming();
-        setEvents(data);
-      } catch (err) {
-        setFetchError(getErrorMessage(err, 'Unable to load upcoming events'));
-      } finally {
-        setLoadingEvents(false);
-      }
-    },
-    [isAuthenticated]
-  );
+      const data = filtering
+        ? await eventApi.search(activeFilters)
+        : await eventApi.listUpcoming();
+      setEvents(data);
+    } catch (err) {
+      setFetchError(getErrorMessage(err, 'Unable to load upcoming events'));
+    } finally {
+      setLoadingEvents(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated) {
-      loadEvents(filters);
-    } else if (!authLoading && !isAuthenticated) {
-      setEvents([]);
-    }
+    loadEvents(filters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, isAuthenticated]);
+  }, []);
 
   useEffect(() => {
     const onDataChanged = (e: Event) => {
       const scopes = (e as CustomEvent<{ scopes?: EventixRefreshScope[] }>).detail?.scopes || [];
-      if (isAuthenticated && scopes.includes('events')) {
+      if (scopes.includes('events')) {
         void loadEvents(filters);
       }
     };
     window.addEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
     return () => window.removeEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
-  }, [isAuthenticated, filters, loadEvents]);
+  }, [filters, loadEvents]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAuthenticated) return;
     loadEvents(filters);
     document.getElementById('events-section')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -106,16 +94,12 @@ export function HomePage() {
   const handleCategorySelect = (category: string) => {
     const next = { ...filters, category };
     setFilters(next);
-    if (isAuthenticated) {
-      loadEvents(next);
-    }
+    loadEvents(next);
   };
 
   const handleClearFilters = () => {
     setFilters(INITIAL_FILTERS);
-    if (isAuthenticated) {
-      loadEvents(INITIAL_FILTERS);
-    }
+    loadEvents(INITIAL_FILTERS);
   };
 
   const handleBookingSuccess = (booking: BookingItem) => {
@@ -180,32 +164,24 @@ export function HomePage() {
               </search>
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                {isAuthenticated ? (
-                  <>
-                    <a href="#events-section" className="btn-primary">
-                      Browse events →
-                    </a>
-                    <button
-                      type="button"
-                      aria-expanded={showAdvanced}
-                      onClick={() => {
-                        setShowAdvanced((s) => !s);
-                        document.getElementById('events-section')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="btn-secondary"
-                    >
-                      {showAdvanced ? 'Hide Filters' : 'Filter by Date, Venue & Price'}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link to="/login" className="btn-primary">
-                      Sign In to Book →
-                    </Link>
-                    <Link to="/register" className="btn-secondary">
-                      Create an account
-                    </Link>
-                  </>
+                <a href="#events-section" className="btn-primary">
+                  Browse events →
+                </a>
+                <button
+                  type="button"
+                  aria-expanded={showAdvanced}
+                  onClick={() => {
+                    setShowAdvanced((s) => !s);
+                    document.getElementById('events-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="btn-secondary"
+                >
+                  {showAdvanced ? 'Hide Filters' : 'Filter by Date, Venue & Price'}
+                </button>
+                {!isAuthenticated && (
+                  <Link to="/login" className="btn-secondary">
+                    Sign In
+                  </Link>
                 )}
               </div>
 
@@ -271,37 +247,33 @@ export function HomePage() {
                 Upcoming Listings
               </h2>
               <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
-                {isAuthenticated
-                  ? `${events.length} upcoming ${events.length === 1 ? 'event' : 'events'}`
-                  : 'Sign in to browse and filter upcoming events.'}
+                {`${events.length} upcoming ${events.length === 1 ? 'event' : 'events'}`}
               </p>
             </div>
 
-            {isAuthenticated && (
-              <div className="flex items-center gap-2">
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={handleClearFilters}
-                    className="btn-secondary min-h-[40px] px-4 py-1.5 text-[14px]"
-                  >
-                    Clear Filters
-                  </button>
-                )}
+            <div className="flex items-center gap-2">
+              {hasActiveFilters && (
                 <button
                   type="button"
-                  aria-expanded={showAdvanced}
-                  onClick={() => setShowAdvanced((s) => !s)}
+                  onClick={handleClearFilters}
                   className="btn-secondary min-h-[40px] px-4 py-1.5 text-[14px]"
                 >
-                  {showAdvanced ? 'Hide Filters' : 'Filters'}
+                  Clear Filters
                 </button>
-              </div>
-            )}
+              )}
+              <button
+                type="button"
+                aria-expanded={showAdvanced}
+                onClick={() => setShowAdvanced((s) => !s)}
+                className="btn-secondary min-h-[40px] px-4 py-1.5 text-[14px]"
+              >
+                {showAdvanced ? 'Hide Filters' : 'Filters'}
+              </button>
+            </div>
           </div>
 
           {/* Advanced Filter Bar */}
-          {isAuthenticated && showAdvanced && (
+          {showAdvanced && (
             <form
               onSubmit={handleSearchSubmit}
               className="mb-6 grid gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:grid-cols-2 lg:grid-cols-5"
@@ -401,27 +373,7 @@ export function HomePage() {
           )}
 
           {/* Events Grid / States */}
-          {!authLoading && !isAuthenticated ? (
-            <div className="flex flex-col items-start justify-between gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="text-[24px] font-medium text-[var(--color-ink)]">
-                  Sign in to view listings &amp; book seats
-                </h3>
-                <p className="mt-1 text-[15px] text-[var(--color-ink-secondary)]">
-                  Access upcoming concerts, sports, theatre, and conferences with real-time seat
-                  availability.
-                </p>
-              </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Link to="/login" className="btn-primary">
-                  Login →
-                </Link>
-                <Link to="/register" className="btn-secondary">
-                  Create an account
-                </Link>
-              </div>
-            </div>
-          ) : fetchError ? (
+          {fetchError ? (
             <div
               role="alert"
               className="rounded-[12px] border border-[var(--color-danger-border)] bg-[var(--color-surface)] p-6 text-center text-[15px] text-[var(--color-danger-ink)]"
@@ -465,6 +417,15 @@ export function HomePage() {
                   key={evt.id}
                   event={evt}
                   onBookClick={(clickedEvent) => {
+                    if (!isAuthenticated) {
+                      navigate('/login', {
+                        state: {
+                          from: `/events/${clickedEvent.id}?book=1`,
+                          authNotice: `Please sign in or create an account to book "${clickedEvent.name}".`,
+                        },
+                      });
+                      return;
+                    }
                     setSelectedEvent(clickedEvent);
                     setBookingModalOpen(true);
                   }}

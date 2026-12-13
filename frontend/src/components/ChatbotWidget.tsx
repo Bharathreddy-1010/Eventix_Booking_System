@@ -59,7 +59,7 @@ function getWelcomeMessage(isAuthenticated: boolean, isAdmin: boolean, name?: st
     return {
       id: 'welcome-guest',
       sender: 'assistant',
-      text: 'Welcome to NaviBoo. Sign in to search & book tickets, track bookings, or manage events as an Admin. I can help you navigate right now.',
+      text: 'Welcome to NaviBoo. You can browse upcoming events without logging in—and whenever you are ready to book tickets or track orders, I can take you straight to Login or Sign Up.',
       suggestions: getStarterSuggestions(false, false),
     };
   }

@@ -10,7 +10,9 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = (location.state as { from?: string } | null)?.from || '/';
+  const redirectState = location.state as { from?: string; authNotice?: string } | null;
+  const redirectTo = redirectState?.from || '/';
+  const authNotice = redirectState?.authNotice;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,6 +69,15 @@ export function LoginPage() {
               Pick up where you left off.
             </p>
           </div>
+
+          {authNotice && (
+            <div
+              role="status"
+              className="mb-5 rounded-[8px] border border-[var(--color-accent)]/40 bg-[var(--color-accent)]/10 px-4 py-3 text-[14px] font-medium text-[var(--color-ink)]"
+            >
+              {authNotice}
+            </div>
+          )}
 
           <div className="mb-6 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
             <p className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent-eyebrow)]">
@@ -166,7 +177,7 @@ export function LoginPage() {
           <div className="mt-6 space-y-2 text-[14px] text-[var(--color-ink-secondary)]">
             <p>
               No account yet?{' '}
-              <Link to="/register" className="editorial-link">
+              <Link to="/register" state={location.state} className="editorial-link">
                 Open one
               </Link>
             </p>

@@ -203,6 +203,12 @@ export function MyBookingsPage() {
                       Booked {formatDateTimeFull(booking.booking_date)} · {booking.tickets} ×{' '}
                       {formatCurrency(booking.ticket_price_at_booking)}
                     </p>
+                    {booking.payment_label && (
+                      <p className="text-[12px] text-[var(--color-ink-secondary)]">
+                        Paid via {booking.payment_label}
+                        {booking.payment_reference ? ` · ${booking.payment_reference}` : ''}
+                      </p>
+                    )}
                   </div>
                 </div>
 

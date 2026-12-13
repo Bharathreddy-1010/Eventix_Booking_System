@@ -48,14 +48,7 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route
-              path="/events/:id"
-              element={
-                <RequireAuth>
-                  <EventDetailsPage />
-                </RequireAuth>
-              }
-            />
+            <Route path="/events/:id" element={<EventDetailsPage />} />
             <Route
               path="/bookings"
               element={

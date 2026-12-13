@@ -1,11 +1,11 @@
 import { apiClient } from './api';
-import type { BookingItem } from '../types';
+import type { BookingItem, BookTicketPayload } from '../types';
 
 export const bookingApi = {
-  async book(eventId: number, tickets: number): Promise<BookingItem> {
-    const { data } = await apiClient.post<{ booking: BookingItem }>(`/events/${eventId}/book`, {
-      tickets,
-    });
+  async book(eventId: number, payload: number | BookTicketPayload): Promise<BookingItem> {
+    const body: BookTicketPayload =
+      typeof payload === 'number' ? { tickets: payload } : payload;
+    const { data } = await apiClient.post<{ booking: BookingItem }>(`/events/${eventId}/book`, body);
     return data.booking;
   },
 
