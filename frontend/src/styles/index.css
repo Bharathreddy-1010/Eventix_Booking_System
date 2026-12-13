@@ -63,6 +63,7 @@
 }
 
 /* Reference Editorial Card & Controls */
+@layer components {
 .box-card {
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
@@ -185,6 +186,7 @@
   padding: 0 !important;
   border: 0 !important;
   white-space: nowrap !important;
+}
 }
 
 @media (prefers-reduced-motion: reduce) {

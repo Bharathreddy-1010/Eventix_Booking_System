@@ -130,9 +130,9 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
                 aria-label="Decrease tickets"
                 disabled={tickets <= 1}
                 onClick={() => setTickets((q) => Math.max(1, q - 1))}
-                className="btn-secondary h-11 w-11 shrink-0 p-0"
+                className="btn-secondary h-11 w-11 shrink-0 border-[var(--color-border-strong)] p-0"
               >
-                <Minus className="h-4 w-4" aria-hidden="true" />
+                <Minus className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
               </button>
               <input
                 id="ticket-qty"
@@ -153,9 +153,9 @@ export function BookingModal({ event, open, onClose, onSuccess }: BookingModalPr
                 aria-label="Increase tickets"
                 disabled={tickets >= maxSeats}
                 onClick={() => setTickets((q) => Math.min(maxSeats, q + 1))}
-                className="btn-secondary h-11 w-11 shrink-0 p-0"
+                className="btn-secondary h-11 w-11 shrink-0 border-[var(--color-border-strong)] p-0"
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
               </button>
             </div>
           </div>
