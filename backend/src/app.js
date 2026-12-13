@@ -44,7 +44,13 @@ export function createApp({ db, config, routes = {}, beforeRequest = null }) {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.status(200).json({ status: 'ok', service: 'eventix-api' });
+    const rawKey = typeof config?.groqApiKey === 'string' ? config.groqApiKey.trim().replace(/^['"]|['"]$/g, '') : '';
+    res.status(200).json({
+      status: 'ok',
+      service: 'eventix-api',
+      groqEnabled: Boolean(rawKey),
+      groqModel: config?.groqModel || 'openai/gpt-oss-120b',
+    });
   });
 
   if (beforeRequest) {

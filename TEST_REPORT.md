@@ -13,7 +13,7 @@
 | Metric | Result |
 |---|---|
 | Test Files Passed | **10 / 10** |
-| Total Tests Executed & Passed | **72 / 72** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
+| Total Tests Executed & Passed | **73 / 73** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
 | Failed Tests | **0** |
 | Skipped Tests | **0** |
 | Total Duration | **17.88s** |
@@ -116,7 +116,7 @@
 - `allows same-host POST requests on Vercel production alias domains even when VERCEL_URL differs`
 - *(Conditional on `TEST_DATABASE_URL`)* `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`
 
-### 10. `tests/assistant.test.js` (9 / 9 passed — 3317ms)
+### 10. `tests/assistant.test.js` (10 / 10 passed)
 - `rejects unauthenticated requests and blank messages`
 - `discovers and filters upcoming events by category, venue, and max price`
 - `resolves navigation intents and blocks non-admins from navigating to /admin`
@@ -126,6 +126,7 @@
 - `allows admin to create events, add seats, update, delete, and query analytics while rejecting non-admins with 403`
 - `supports multi-turn guided event creation for admins when fields are missing initially`
 - `uses Groq API for NLU intent parsing and natural responses when GROQ_API_KEY is configured, and falls back cleanly on error`
+- `merges missing deterministic parameters when Groq returns only intent and exposes non-secret groq status on /api/health`
 
 ---
 

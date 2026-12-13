@@ -458,6 +458,10 @@ export function createAssistantService({
 
       let provider = 'local';
       let parsed = null;
+      const deterministicParsed = parseMessageDeterministically({
+        message: trimmedMessage,
+        context,
+      });
 
       if (groqClient?.isEnabled) {
         const [upcomingEvents, userBookings] = await Promise.all([
@@ -474,13 +478,20 @@ export function createAssistantService({
           })
         );
         if (groqParsed) {
-          parsed = groqParsed;
+          parsed = {
+            ...deterministicParsed,
+            ...Object.fromEntries(
+              Object.entries(groqParsed).filter(
+                ([, value]) => value !== undefined && value !== null && value !== ''
+              )
+            ),
+          };
           provider = 'groq';
         }
       }
 
       if (!parsed) {
-        parsed = parseMessageDeterministically({ message: trimmedMessage, context });
+        parsed = deterministicParsed;
       }
 
       const intent = parsed.intent || 'help';
@@ -517,6 +528,7 @@ export function createAssistantService({
 
       return {
         provider,
+        groqStatus: groqClient?.getLastStatus?.() || (groqClient?.isEnabled ? 'ok' : 'disabled'),
         pendingAction: null,
         ...result,
       };

@@ -462,6 +462,7 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
         expect(fallbackRes.body.intent).toBe('navigate');
         expect(fallbackRes.body.action.path).toBe('/bookings');
         expect(fallbackRes.body.provider).toBe('local');
+        expect(fallbackRes.body.groqStatus).toBe('network_error');
       } finally {
         await fallbackCtx.cleanup();
       }
@@ -470,5 +471,65 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
     }
 
     expect(event.id).toBeGreaterThan(0);
+  });
+
+  it('merges missing deterministic parameters when Groq returns only intent and exposes non-secret groq status on /api/health', async () => {
+    const healthDisabled = await request(ctx.app).get('/api/health');
+    expect(healthDisabled.status).toBe(200);
+    expect(healthDisabled.body.groqEnabled).toBe(false);
+
+    const partialGroqFetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ intent: 'book_tickets' }),
+            },
+          },
+        ],
+      }),
+    });
+
+    const partialCtx = await buildIsolatedTestContext((db, config) => {
+      const authenticate = createAuthMiddleware(config);
+      return {
+        authRouter: createAuthRouter({ db, config, authenticate }),
+        eventRouter: createEventRouter({ db, authenticate }),
+        assistantRouter: createAssistantRouter({
+          db,
+          authenticate,
+          config: { ...config, groqApiKey: ' "gsk-quoted-test" ', groqModel: 'openai/gpt-oss-120b' },
+          fetchFn: partialGroqFetch,
+        }),
+      };
+    });
+
+    try {
+      const { adminToken: pAdmin, userToken: pUser } = await setupAdminAndUser(
+        partialCtx.app,
+        partialCtx.db
+      );
+      await createEventAsAdmin(partialCtx.app, pAdmin, {
+        event_code: 'CON-MERGE-1',
+        name: 'Indie Horizon Live',
+        ticket_price: 800,
+        seats_available: 10,
+      });
+
+      const res = await request(partialCtx.app)
+        .post('/api/assistant/chat')
+        .set('Authorization', `Bearer ${pUser}`)
+        .send({ message: 'Book 2 tickets for CON-MERGE-1' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.provider).toBe('groq');
+      expect(res.body.groqStatus).toBe('ok');
+      expect(res.body.intent).toBe('book_tickets');
+      expect(res.body.data.booking.tickets).toBe(2);
+    } finally {
+      await partialCtx.cleanup();
+    }
   });
 });

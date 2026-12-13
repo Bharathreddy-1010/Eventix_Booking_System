@@ -153,7 +153,7 @@ npm --prefix backend test
 ```
 
 Latest verified results (see [`TEST_REPORT.md`](TEST_REPORT.md)):
-- **10 / 10 test files passed, 72 / 72 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **9 / 9** NaviBoo AI & Groq NLU tests in `tests/assistant.test.js`, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant addition).
+- **10 / 10 test files passed, 73 / 73 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **10 / 10** NaviBoo AI & Groq NLU tests in `tests/assistant.test.js`, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant addition).
 - Frontend production build (`npm --prefix frontend run build`) verified with **0 TypeScript errors**.
 
 ---

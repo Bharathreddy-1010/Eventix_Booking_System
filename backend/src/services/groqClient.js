@@ -26,11 +26,17 @@ export function createGroqClient({
   model = 'openai/gpt-oss-120b',
   fetchFn = globalThis.fetch,
 } = {}) {
-  const trimmedKey = typeof apiKey === 'string' ? apiKey.trim() : '';
-  const activeModel = typeof model === 'string' && model.trim() ? model.trim() : 'openai/gpt-oss-120b';
+  const trimmedKey =
+    typeof apiKey === 'string' ? apiKey.trim().replace(/^['"]|['"]$/g, '').trim() : '';
+  const activeModel =
+    typeof model === 'string' && model.trim()
+      ? model.trim().replace(/^['"]|['"]$/g, '').trim()
+      : 'openai/gpt-oss-120b';
+  let lastStatus = trimmedKey ? 'ready' : 'disabled';
 
   async function callGroqJson(messages, { temperature = 0.1 } = {}) {
     if (!trimmedKey || typeof fetchFn !== 'function') {
+      lastStatus = 'disabled';
       return null;
     }
 
@@ -55,27 +61,35 @@ export function createGroqClient({
         },
         body: JSON.stringify(requestBody),
         signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
-          ? AbortSignal.timeout(4500)
+          ? AbortSignal.timeout(6000)
           : undefined,
       });
 
       if (!response?.ok) {
+        lastStatus = `http_${response?.status || 'error'}`;
+        const errBody = await response?.text?.().catch(() => '');
+        console.error(`[Groq API Error] status=${response?.status}`, errBody?.slice?.(0, 300) || '');
         return null;
       }
 
       const payload = await response.json();
       const content = payload?.choices?.[0]?.message?.content;
       if (typeof content !== 'string') {
+        lastStatus = 'invalid_json';
         return null;
       }
+      lastStatus = 'ok';
       return safeJsonParse(content) ?? { reply: content.trim() };
-    } catch {
+    } catch (err) {
+      lastStatus = err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'timeout' : 'network_error';
+      console.error('[Groq API Exception]', lastStatus, err?.message || err);
       return null;
     }
   }
 
   return {
     isEnabled: Boolean(trimmedKey),
+    getLastStatus: () => lastStatus,
 
     /** Ask Groq to map a natural-language user message into an Eventix structured action JSON. */
     async parseIntent({ message, userRole, context = {}, upcomingEvents = [], userBookings = [] }) {
@@ -100,16 +114,19 @@ export function createGroqClient({
 
       const systemPrompt = [
         'You are NaviBoo, the AI Assistant for Eventix (an Event Ticket Booking System).',
-        'Always respond with valid JSON only.',
+        'Always respond with a single flat JSON object only and ALWAYS extract all mentioned parameters (event_id, event_code, event_name, tickets, booking_id, seats, path, filters, event_payload, update_patch).',
         `Current user role: "${userRole}". Current page: "${context.currentPath || '/'}".`,
         context.pendingAction
           ? `Pending multi-turn action: ${JSON.stringify(context.pendingAction)}`
           : 'No pending multi-turn action.',
         `Upcoming events: ${JSON.stringify(compactEvents)}`,
         `User bookings: ${JSON.stringify(compactBookings)}`,
-        'Return a JSON object with field "intent" set to one of:',
+        'Allowed "intent" values:',
         '"navigate", "list_events", "search_events", "book_tickets", "track_bookings", "cancel_booking", "admin_create_event", "admin_add_seats", "admin_update_event", "admin_delete_event", "admin_stats", "admin_recent_bookings", "admin_list_events", "help", "chat".',
-        'Include optional typed parameters: "path", "event_id", "event_code", "event_name", "tickets", "booking_id", "seats", "filters" ({category, venue, min_price, max_price, name}), "event_payload" ({event_code, name, category, venue, event_date, ticket_price, seats_available, description}), "update_patch" ({name, venue, category, event_date, ticket_price, seats_available, description}), and a concise optional "reply".',
+        'Examples:',
+        '{"intent":"book_tickets","event_id":1,"event_code":"CON-2026-ARJ","tickets":2}',
+        '{"intent":"search_events","filters":{"category":"concert","venue":"Bengaluru","max_price":"2000"}}',
+        '{"intent":"admin_create_event","event_payload":{"event_code":"CON-2027-JAZ","name":"Jazz Night","category":"concert","venue":"Blue Note","event_date":"2027-06-15T19:30:00Z","ticket_price":1499,"seats_available":100}}',
       ].join('\n');
 
       return callGroqJson(

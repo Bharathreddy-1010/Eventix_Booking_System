@@ -84,7 +84,12 @@ describe('Vercel Serverless Handler (api/index.mjs -> vercelHandler)', () => {
     // Subsequent calls recover, run migrations + seed once, and serve endpoints
     const okRes = await request(handler).get('/api/health');
     expect(okRes.status).toBe(200);
-    expect(okRes.body).toEqual({ status: 'ok', service: 'eventix-api' });
+    expect(okRes.body).toEqual({
+      status: 'ok',
+      service: 'eventix-api',
+      groqEnabled: false,
+      groqModel: 'openai/gpt-oss-120b',
+    });
 
     const unauthEvents = await request(handler).get('/api/events');
     expect(unauthEvents.status).toBe(401);
