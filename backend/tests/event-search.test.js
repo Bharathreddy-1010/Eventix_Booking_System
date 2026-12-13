@@ -82,9 +82,10 @@ describe('Event Search & Filtering API (/api/events/search)', () => {
     await ctx.cleanup();
   });
 
-  it('requires authentication to search events', async () => {
+  it('allows public search and filtering of upcoming events without authentication', async () => {
     const res = await request(ctx.app).get('/api/events/search?name=Arijit');
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(200);
+    expect(res.body.events.map((event) => event.event_code)).toEqual(['SRCH-01']);
   });
 
   it('excludes past events from search results even when filters match', async () => {

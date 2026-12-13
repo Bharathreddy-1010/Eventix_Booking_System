@@ -91,8 +91,11 @@ describe('Vercel Serverless Handler (api/index.mjs -> vercelHandler)', () => {
       groqModel: 'openai/gpt-oss-120b',
     });
 
-    const unauthEvents = await request(handler).get('/api/events');
-    expect(unauthEvents.status).toBe(401);
+    const publicEvents = await request(handler).get('/api/events');
+    expect(publicEvents.status).toBe(200);
+
+    const unauthBookings = await request(handler).get('/api/bookings/me');
+    expect(unauthBookings.status).toBe(401);
 
     expect(runMigrationsMock).toHaveBeenCalledTimes(2);
     expect(seedDatabaseMock).toHaveBeenCalledTimes(1);

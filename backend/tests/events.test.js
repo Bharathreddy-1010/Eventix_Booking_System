@@ -34,15 +34,37 @@ describe('Events API (/api/events)', () => {
   });
 
   describe('Authentication & Role Authorization', () => {
-    it('requires authentication for protected event endpoints', async () => {
-      const listRes = await request(ctx.app).get('/api/events');
-      expect(listRes.status).toBe(401);
+    it('allows public event discovery while requiring authentication for mutations and booking', async () => {
+      const event = await createEventAsAdmin(ctx.app, adminToken, {
+        event_code: 'PUB-101',
+        name: 'Public Access Check',
+      });
 
-      const searchRes = await request(ctx.app).get('/api/events/search?name=rock');
-      expect(searchRes.status).toBe(401);
+      const listRes = await request(ctx.app).get('/api/events');
+      expect(listRes.status).toBe(200);
+      expect(listRes.body.events.some((e) => e.id === event.id)).toBe(true);
+
+      const searchRes = await request(ctx.app).get('/api/events/search?name=Public');
+      expect(searchRes.status).toBe(200);
+      expect(searchRes.body.events.map((e) => e.id)).toContain(event.id);
+
+      const detailRes = await request(ctx.app).get(`/api/events/${event.id}`);
+      expect(detailRes.status).toBe(200);
+      expect(detailRes.body.event.id).toBe(event.id);
 
       const createRes = await request(ctx.app).post('/api/events').send({});
       expect(createRes.status).toBe(401);
+
+      const updateRes = await request(ctx.app).put(`/api/events/${event.id}`).send({ name: 'X' });
+      expect(updateRes.status).toBe(401);
+
+      const deleteRes = await request(ctx.app).delete(`/api/events/${event.id}`);
+      expect(deleteRes.status).toBe(401);
+
+      const seatsRes = await request(ctx.app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .send({ seats: 10 });
+      expect(seatsRes.status).toBe(401);
     });
 
     it('forbids non-admin users from creating, updating, deleting events, or adding seats', async () => {
@@ -207,26 +229,20 @@ describe('Events API (/api/events)', () => {
         seats_available: 80,
       });
 
-      const res = await request(ctx.app)
-        .get('/api/events')
-        .set('Authorization', `Bearer ${userToken}`);
+      const res = await request(ctx.app).get('/api/events');
 
       expect(res.status).toBe(200);
       expect(res.body.events.map((event) => event.event_code)).toEqual(['UP-EARLY', 'UP-LATE']);
     });
 
-    it('returns event details for valid IDs and 404 for unknown event IDs', async () => {
+    it('returns event details publicly for valid IDs and 404 for unknown event IDs', async () => {
       const event = await createEventAsAdmin(ctx.app, adminToken, { event_code: 'DET-01' });
 
-      const foundRes = await request(ctx.app)
-        .get(`/api/events/${event.id}`)
-        .set('Authorization', `Bearer ${userToken}`);
+      const foundRes = await request(ctx.app).get(`/api/events/${event.id}`);
       expect(foundRes.status).toBe(200);
       expect(foundRes.body.event.id).toBe(event.id);
 
-      const missingRes = await request(ctx.app)
-        .get('/api/events/999999')
-        .set('Authorization', `Bearer ${userToken}`);
+      const missingRes = await request(ctx.app).get('/api/events/999999');
       expect(missingRes.status).toBe(404);
     });
   });
