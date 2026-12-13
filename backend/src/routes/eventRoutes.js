@@ -10,20 +10,21 @@ export function createEventRouter({ db, authenticate, bookingController = null }
   const eventController = createEventController(eventService);
 
   const router = Router();
-  router.use(authenticate);
 
+  // Public event discovery endpoints (no login required to browse upcoming listings)
   // Search must be registered before /:id
   router.get('/search', eventController.search);
   router.get('/', eventController.listUpcoming);
   router.get('/:id', eventController.getById);
 
-  router.post('/', requireRole('admin'), eventController.create);
-  router.put('/:id', requireRole('admin'), eventController.update);
-  router.delete('/:id', requireRole('admin'), eventController.remove);
-  router.post('/:id/add-seats', requireRole('admin'), eventController.addSeats);
+  // Protected admin management & booking endpoints
+  router.post('/', authenticate, requireRole('admin'), eventController.create);
+  router.put('/:id', authenticate, requireRole('admin'), eventController.update);
+  router.delete('/:id', authenticate, requireRole('admin'), eventController.remove);
+  router.post('/:id/add-seats', authenticate, requireRole('admin'), eventController.addSeats);
 
   if (bookingController) {
-    router.post('/:id/book', bookingController.book);
+    router.post('/:id/book', authenticate, bookingController.book);
   }
 
   return router;
