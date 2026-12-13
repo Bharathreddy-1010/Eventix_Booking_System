@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { bookingApi } from '../services/bookingApi';
 import { getErrorMessage } from '../services/api';
+import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
 import { ModalDialog } from '../components/ModalDialog';
 import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import type { BookingItem } from '../types';
@@ -41,6 +42,17 @@ export function MyBookingsPage() {
 
   useEffect(() => {
     loadBookings();
+  }, [loadBookings]);
+
+  useEffect(() => {
+    const onDataChanged = (e: Event) => {
+      const scopes = (e as CustomEvent<{ scopes?: EventixRefreshScope[] }>).detail?.scopes || [];
+      if (scopes.includes('bookings')) {
+        void loadBookings();
+      }
+    };
+    window.addEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
+    return () => window.removeEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
   }, [loadBookings]);
 
   const handleConfirmCancel = async () => {

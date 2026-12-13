@@ -7,6 +7,7 @@ import { useAuth } from '../hooks/useAuth';
 import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
+import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
 import homeHeroVideo from '../../../animations/home page .mp4';
 
@@ -83,6 +84,17 @@ export function HomePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated]);
+
+  useEffect(() => {
+    const onDataChanged = (e: Event) => {
+      const scopes = (e as CustomEvent<{ scopes?: EventixRefreshScope[] }>).detail?.scopes || [];
+      if (isAuthenticated && scopes.includes('events')) {
+        void loadEvents(filters);
+      }
+    };
+    window.addEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
+    return () => window.removeEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
+  }, [isAuthenticated, filters, loadEvents]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

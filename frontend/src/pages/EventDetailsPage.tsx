@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
+import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
 import { BookingModal } from '../components/BookingModal';
 import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
 import type { BookingItem, EventItem } from '../types';
@@ -45,6 +46,18 @@ export function EventDetailsPage() {
     return () => {
       cancelled = true;
     };
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return undefined;
+    const onDataChanged = (e: Event) => {
+      const scopes = (e as CustomEvent<{ scopes?: EventixRefreshScope[] }>).detail?.scopes || [];
+      if (scopes.includes('events')) {
+        void eventApi.getById(id).then(setEvent).catch(() => {});
+      }
+    };
+    window.addEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
+    return () => window.removeEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
   }, [id]);
 
   if (loading) {

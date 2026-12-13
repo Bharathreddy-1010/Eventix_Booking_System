@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminApi } from '../services/adminApi';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
+import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
 import { ModalDialog } from '../components/ModalDialog';
 import { CoverImagePicker } from '../components/CoverImagePicker';
 import { FullScreenBackgroundVideo } from '../components/FullScreenBackgroundVideo';
@@ -78,6 +79,17 @@ export function AdminDashboardPage() {
 
   useEffect(() => {
     loadDashboard();
+  }, [loadDashboard]);
+
+  useEffect(() => {
+    const onDataChanged = (e: Event) => {
+      const scopes = (e as CustomEvent<{ scopes?: EventixRefreshScope[] }>).detail?.scopes || [];
+      if (scopes.includes('admin') || scopes.includes('events') || scopes.includes('bookings')) {
+        void loadDashboard();
+      }
+    };
+    window.addEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
+    return () => window.removeEventListener(EVENTIX_DATA_CHANGED_EVENT, onDataChanged);
   }, [loadDashboard]);
 
   const openCreateModal = () => {

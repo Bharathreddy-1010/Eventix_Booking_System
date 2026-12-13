@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navbar } from '../components/Navbar';
 import { BrandLogo } from '../components/BrandLogo';
+import { ChatbotWidget } from '../components/ChatbotWidget';
 
 export function MainLayout({ children }: { children: ReactNode }) {
   return (
@@ -24,6 +25,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
           <p>Eventix — Live Events &amp; Verified Box Office Ticketing</p>
         </div>
       </footer>
+
+      <ChatbotWidget />
     </div>
   );
 }

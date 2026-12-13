@@ -79,3 +79,35 @@ export interface AdminStats {
   tickets_sold: number;
   total_revenue: number;
 }
+
+export interface AssistantPendingAction {
+  type: 'book_tickets' | 'admin_create_event';
+  eventId?: number;
+  eventName?: string;
+  eventCode?: string;
+  draft?: Partial<EventPayload>;
+  missingFields?: string[];
+}
+
+export interface AssistantAction {
+  type: string;
+  path?: string;
+  label?: string;
+  refresh?: Array<'events' | 'bookings' | 'admin'>;
+}
+
+export interface AssistantChatResponse {
+  intent: string;
+  provider: 'groq' | 'local';
+  reply: string;
+  action: AssistantAction | null;
+  pendingAction: AssistantPendingAction | null;
+  data?: {
+    event?: EventItem;
+    events?: EventItem[];
+    booking?: BookingItem;
+    bookings?: BookingItem[];
+    stats?: AdminStats;
+  };
+  suggestions?: string[];
+}
