@@ -67,6 +67,9 @@ export function createApp({ db, config, routes = {}, beforeRequest = null }) {
   if (routes.adminRouter) {
     app.use('/api/admin', routes.adminRouter);
   }
+  if (routes.assistantRouter) {
+    app.use('/api/assistant', routes.assistantRouter);
+  }
 
   app.use((_req, res) => {
     res.status(404).json({
