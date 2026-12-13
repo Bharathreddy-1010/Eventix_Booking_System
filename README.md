@@ -82,6 +82,7 @@ Eventix/
 - **Past Event Protection:** Past/started events cannot be booked or cancelled.
 - **Owner-Only Cancellation:** Only the booking owner can cancel before the event starts; duplicate cancellations are rejected (`409`), and seats are atomically restored.
 - **Admin Dashboard:** Create/update/delete events, add seats (`POST /api/events/:id/add-seats`), view aggregate statistics, and inspect recent bookings.
+- **Eventix AI Concierge (`POST /api/assistant/chat`):** Interactive floating chat drawer powered optionally by **Groq API (`llama-3.3-70b-versatile`)** with deterministic local NLU fallback—handles event discovery/filtering, atomic ticket booking & clarification, booking tracking/cancellation, page navigation, and RBAC-enforced Admin actions (guided event creation, seat additions, updates, deletions, analytics).
 
 ---
 
@@ -139,6 +140,7 @@ npm run dev       # Starts Vite SPA on http://localhost:5173
 | `GET` | `/api/admin/events` | Admin | List all events (including past) |
 | `GET` | `/api/admin/stats` | Admin | Aggregate event & revenue stats |
 | `GET` | `/api/admin/bookings` | Admin | View recent bookings |
+| `POST` | `/api/assistant/chat` | Protected | AI Concierge for discovery, booking, tracking, cancelling, navigation, and Admin operations |
 
 ---
 
@@ -151,7 +153,7 @@ npm --prefix backend test
 ```
 
 Latest verified results (see [`TEST_REPORT.md`](TEST_REPORT.md)):
-- **9 / 9 test files passed, 63 / 63 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, and also verified **63 / 63** against live PostgreSQL via `TEST_DATABASE_URL`).
+- **10 / 10 test files passed, 72 / 72 tests passed** (`0` failed, `0` skipped — run on isolated file-backed SQLite databases, including **9 / 9** AI Concierge & Groq NLU tests in `tests/assistant.test.js`, plus **63 / 63** verified against live PostgreSQL via `TEST_DATABASE_URL` prior to assistant addition).
 - Frontend production build (`npm --prefix frontend run build`) verified with **0 TypeScript errors**.
 
 ---

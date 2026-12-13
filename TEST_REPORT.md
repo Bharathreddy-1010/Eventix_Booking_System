@@ -8,17 +8,17 @@
 
 ---
 
-## Summary (Latest Run at `702fb00`)
+## Summary (Latest Run)
 
 | Metric | Result |
 |---|---|
-| Test Files Passed | **9 / 9** |
-| Total Tests Executed & Passed | **63 / 63** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
+| Test Files Passed | **10 / 10** |
+| Total Tests Executed & Passed | **72 / 72** *(+1 conditional `TEST_DATABASE_URL` integration test)* |
 | Failed Tests | **0** |
 | Skipped Tests | **0** |
-| Total Duration | **14.57s** |
+| Total Duration | **17.88s** |
 
-> **PostgreSQL Verification Run:** Running `TEST_DATABASE_URL=postgresql://postgres@localhost:55432/postgres npm --prefix backend test` against a live local PostgreSQL cluster (verified prior to the `702fb00` CORS fix) also passed **9 / 9** files and **63 / 63** tests (`13.80s`), including `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`.
+> **PostgreSQL Verification Run:** Running `TEST_DATABASE_URL=postgresql://postgres@localhost:55432/postgres npm --prefix backend test` against a live local PostgreSQL cluster (verified at `702fb00` prior to AI assistant addition) passed **9 / 9** files and **63 / 63** tests (`13.80s`), including `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`.
 
 ---
 
@@ -110,11 +110,22 @@
 - `seeds admin, demo user, and sample events idempotently via async DB client`
 - `maps PostgreSQL unique constraint violations (23505) to 409 conflict in errorHandler`
 
-### 9. `tests/vercel-handler.test.js` (3 / 3 passed — 43ms)
+### 9. `tests/vercel-handler.test.js` (3 / 3 passed — 38ms)
 - `rejects requests cleanly with 500 when DATABASE_URL is missing`
 - `runs migrations and seeding once per cold start, serves /api endpoints, and retries after init errors`
 - `allows same-host POST requests on Vercel production alias domains even when VERCEL_URL differs`
 - *(Conditional on `TEST_DATABASE_URL`)* `executes real PostgreSQL cold-start init, login, and upcoming events query via Vercel handler`
+
+### 10. `tests/assistant.test.js` (9 / 9 passed — 3317ms)
+- `rejects unauthenticated requests and blank messages`
+- `discovers and filters upcoming events by category, venue, and max price`
+- `resolves navigation intents and blocks non-admins from navigating to /admin`
+- `books tickets atomically by event name/code and supports clarification when quantity is omitted`
+- `enforces insufficient seat and past event checks during chatbot booking`
+- `tracks bookings and cancels owned bookings while restoring seats and enforcing ownership`
+- `allows admin to create events, add seats, update, delete, and query analytics while rejecting non-admins with 403`
+- `supports multi-turn guided event creation for admins when fields are missing initially`
+- `uses Groq API for NLU intent parsing and natural responses when GROQ_API_KEY is configured, and falls back cleanly on error`
 
 ---
 
@@ -135,12 +146,13 @@
 | 10. PostgreSQL Client & Async Seed/Migration | `4dab0ae`, `7fa1d4c` | `a456d1c`, `db17ba4`, `6d76563` | — |
 | 11. Vercel Serverless Handler & Deploy Config | `ff2a7d1` | `6ce38a3`, `e3a93f2` | — |
 | 12. Vercel Same-Host Production Alias CORS Fix | `8f9ea8a` | `702fb00` | — |
+| 13. AI Chatbot Concierge & Groq NLU API | `065165c` | `63e621a` | `63e621a` *(+ UI `0d51bb2`)* |
 
 ---
 
 ## Frontend Build & Type Check
 
-- `npm --prefix frontend run build` (`tsc -b && vite build` at `702fb00`): **Passed** (`1,702` modules transformed in `1.85s`, `0` TypeScript errors).
+- `npm --prefix frontend run build` (`tsc -b && vite build`): **Passed** (`1,704` modules transformed in `1.36s`, `0` TypeScript errors).
 
 ## Initial Local Full-Stack Integration Check (Baseline Milestone)
 
