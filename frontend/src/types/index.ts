@@ -12,6 +12,7 @@ export type EventCategory = 'concert' | 'conference' | 'sports' | 'theatre';
 
 export interface EventItem {
   id: number;
+  created_by?: number | null;
   event_code: string;
   name: string;
   description: string;

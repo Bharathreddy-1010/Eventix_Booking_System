@@ -42,12 +42,12 @@ export function createBookingService({ bookingRepository }) {
       });
     },
 
-    getAdminStats() {
-      return bookingRepository.getAdminStats(new Date().toISOString());
+    getAdminStats(ownerId = null) {
+      return bookingRepository.getAdminStats(new Date().toISOString(), ownerId);
     },
 
-    getRecentBookings(limit = 25) {
-      return bookingRepository.listRecentAdmin(limit);
+    getRecentBookings(limit = 25, ownerId = null) {
+      return bookingRepository.listRecentAdmin(limit, ownerId);
     },
   };
 }

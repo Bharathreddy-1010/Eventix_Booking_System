@@ -106,9 +106,16 @@ export function createAssistantService({
     }
   }
 
-  async function resolveEventFromParsed(parsed, rawMessage) {
+  async function resolveEventFromParsed(parsed, rawMessage, preferredOwnerId = null) {
     const allEvents = await eventRepository.findAll();
-    const event = findMatchingEvent(allEvents, {
+    const prioritizedEvents =
+      preferredOwnerId !== null && preferredOwnerId !== undefined
+        ? [
+            ...allEvents.filter((ev) => Number(ev.created_by) === Number(preferredOwnerId)),
+            ...allEvents.filter((ev) => Number(ev.created_by) !== Number(preferredOwnerId)),
+          ]
+        : allEvents;
+    const event = findMatchingEvent(prioritizedEvents, {
       eventId: parsed.event_id,
       eventCode: parsed.event_code,
       queryText: parsed.event_name || rawMessage,
@@ -326,7 +333,7 @@ export function createAssistantService({
             '/images/covers/concert-01.jpg',
         };
 
-        const event = await eventService.create(payload);
+        const event = await eventService.create(payload, userId);
 
         return {
           intent: 'admin_create_event',
@@ -342,8 +349,8 @@ export function createAssistantService({
       }
 
       case 'admin_add_seats': {
-        const event = await resolveEventFromParsed(parsed, trimmedMessage);
-        const updated = await eventService.addSeats(event.id, { seats: parsed.seats });
+        const event = await resolveEventFromParsed(parsed, trimmedMessage, userId);
+        const updated = await eventService.addSeats(event.id, { seats: parsed.seats }, userId);
 
         return {
           intent: 'admin_add_seats',
@@ -355,7 +362,7 @@ export function createAssistantService({
       }
 
       case 'admin_update_event': {
-        const event = await resolveEventFromParsed(parsed, trimmedMessage);
+        const event = await resolveEventFromParsed(parsed, trimmedMessage, userId);
         const patch =
           parsed.update_patch && typeof parsed.update_patch === 'object' ? parsed.update_patch : {};
         if (Object.keys(patch).length === 0) {
@@ -363,7 +370,7 @@ export function createAssistantService({
             'Specify at least one field to update (for example: "Update event 1 price to 1599").'
           );
         }
-        const updated = await eventService.update(event.id, patch);
+        const updated = await eventService.update(event.id, patch, userId);
 
         return {
           intent: 'admin_update_event',
@@ -375,8 +382,8 @@ export function createAssistantService({
       }
 
       case 'admin_delete_event': {
-        const event = await resolveEventFromParsed(parsed, trimmedMessage);
-        const deletion = await eventService.delete(event.id);
+        const event = await resolveEventFromParsed(parsed, trimmedMessage, userId);
+        const deletion = await eventService.delete(event.id, userId);
 
         return {
           intent: 'admin_delete_event',
@@ -388,7 +395,7 @@ export function createAssistantService({
       }
 
       case 'admin_stats': {
-        const stats = await bookingService.getAdminStats();
+        const stats = await bookingService.getAdminStats(userId);
         return {
           intent: 'admin_stats',
           reply: `Admin Overview: ${stats.total_events} total event(s) (${stats.upcoming_events} upcoming), ${stats.tickets_sold} tickets sold, ${stats.confirmed_bookings} confirmed / ${stats.cancelled_bookings} cancelled, Net revenue: ₹${stats.total_revenue}.`,
@@ -399,7 +406,7 @@ export function createAssistantService({
       }
 
       case 'admin_recent_bookings': {
-        const bookings = await bookingService.getRecentBookings(15);
+        const bookings = await bookingService.getRecentBookings(15, userId);
         return {
           intent: 'admin_recent_bookings',
           reply: bookings.length
@@ -418,7 +425,7 @@ export function createAssistantService({
       }
 
       case 'admin_list_events': {
-        const events = await eventService.listAllAdmin();
+        const events = await eventService.listAllAdmin(userId);
         return {
           intent: 'admin_list_events',
           reply: `Loaded ${events.length} total event(s) in Admin catalog.`,

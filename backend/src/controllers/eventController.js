@@ -29,7 +29,7 @@ export function createEventController(eventService) {
 
     async create(req, res, next) {
       try {
-        const event = await eventService.create(req.body || {});
+        const event = await eventService.create(req.body || {}, req.user?.id);
         res.status(201).json({ event });
       } catch (err) {
         next(err);
@@ -38,7 +38,7 @@ export function createEventController(eventService) {
 
     async update(req, res, next) {
       try {
-        const event = await eventService.update(req.params.id, req.body || {});
+        const event = await eventService.update(req.params.id, req.body || {}, req.user?.id);
         res.status(200).json({ event });
       } catch (err) {
         next(err);
@@ -47,7 +47,7 @@ export function createEventController(eventService) {
 
     async addSeats(req, res, next) {
       try {
-        const event = await eventService.addSeats(req.params.id, req.body || {});
+        const event = await eventService.addSeats(req.params.id, req.body || {}, req.user?.id);
         res.status(200).json({ event });
       } catch (err) {
         next(err);
@@ -56,7 +56,7 @@ export function createEventController(eventService) {
 
     async remove(req, res, next) {
       try {
-        const result = await eventService.delete(req.params.id);
+        const result = await eventService.delete(req.params.id, req.user?.id);
         res.status(200).json(result);
       } catch (err) {
         next(err);

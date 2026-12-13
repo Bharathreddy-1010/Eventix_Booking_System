@@ -9,6 +9,8 @@ function mapEventRow(row) {
   const ticketPriceCents = Number(row.ticket_price_cents);
   return {
     id: Number(row.id),
+    created_by:
+      row.created_by !== null && row.created_by !== undefined ? Number(row.created_by) : null,
     event_code: row.event_code,
     name: row.name,
     description: row.description,
@@ -45,12 +47,13 @@ export function createEventRepository(db) {
     async create(data) {
       const row = await db.get(
         `INSERT INTO events (
-           event_code, name, description, venue, category,
+           created_by, event_code, name, description, venue, category,
            event_date, ticket_price_cents, seats_available, total_seats, image_url
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          RETURNING *`,
         [
+          data.createdBy ?? null,
           data.eventCode,
           data.name,
           data.description,
@@ -140,7 +143,17 @@ export function createEventRepository(db) {
       return rows.map(mapEventRow);
     },
 
-    async findAll() {
+    async findAll({ ownerId = null } = {}) {
+      if (ownerId !== null && ownerId !== undefined) {
+        const rows = await db.all(
+          `SELECT * FROM events
+           WHERE created_by = $1
+           ORDER BY ${timestampColumnExpr(dialect, 'event_date')} DESC`,
+          [ownerId]
+        );
+        return rows.map(mapEventRow);
+      }
+
       const rows = await db.all(
         `SELECT * FROM events
          ORDER BY ${timestampColumnExpr(dialect, 'event_date')} DESC`

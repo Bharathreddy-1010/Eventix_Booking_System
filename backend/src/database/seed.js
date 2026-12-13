@@ -125,18 +125,19 @@ const SAMPLE_EVENTS = [
 async function ensureSeedUser(db, { name, email, password, role }) {
   const existing = await db.get('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [email]);
   if (existing) {
-    return;
+    return Number(existing.id);
   }
 
   const passwordHash = bcrypt.hashSync(password, 10);
-  await db.query(
-    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)',
+  const inserted = await db.get(
+    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id',
     [name, email.trim().toLowerCase(), passwordHash, role]
   );
+  return Number(inserted.id);
 }
 
 export async function seedDatabase(db, config) {
-  await ensureSeedUser(db, {
+  const primaryAdminId = await ensureSeedUser(db, {
     name: config.adminName,
     email: config.adminEmail,
     password: config.adminPassword,
@@ -156,11 +157,12 @@ export async function seedDatabase(db, config) {
       for (const evt of SAMPLE_EVENTS) {
         await tx.query(
           `INSERT INTO events (
-             event_code, name, description, venue, category,
+             created_by, event_code, name, description, venue, category,
              event_date, ticket_price_cents, seats_available, total_seats, image_url
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
           [
+            primaryAdminId,
             evt.event_code,
             evt.name,
             evt.description,
@@ -175,5 +177,7 @@ export async function seedDatabase(db, config) {
         );
       }
     });
+  } else {
+    await db.query('UPDATE events SET created_by = $1 WHERE created_by IS NULL', [primaryAdminId]);
   }
 }

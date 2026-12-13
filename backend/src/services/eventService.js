@@ -1,6 +1,7 @@
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
 } from '../utils/errors.js';
 
@@ -122,13 +123,23 @@ export function createEventService({ eventRepository }) {
     return existing;
   }
 
+  /** Verify the acting admin owns the target event when an actor ID is provided. */
+  function assertEventOwnership(existing, actorUserId) {
+    if (actorUserId === null || actorUserId === undefined) {
+      return;
+    }
+    if (Number(existing.created_by) !== Number(actorUserId)) {
+      throw new ForbiddenError("You do not have permission to manage another admin's event");
+    }
+  }
+
   return {
     listUpcoming() {
       return eventRepository.findUpcoming(new Date().toISOString());
     },
 
-    listAllAdmin() {
-      return eventRepository.findAll();
+    listAllAdmin(ownerId = null) {
+      return eventRepository.findAll({ ownerId });
     },
 
     getById(rawId) {
@@ -143,7 +154,7 @@ export function createEventService({ eventRepository }) {
       });
     },
 
-    async create(payload = {}) {
+    async create(payload = {}, actorUserId = null) {
       const eventCode =
         typeof payload.event_code === 'string' ? payload.event_code.trim().toUpperCase() : '';
       const name = typeof payload.name === 'string' ? payload.name.trim() : '';
@@ -179,7 +190,11 @@ export function createEventService({ eventRepository }) {
         throw new ConflictError(`An event with event code "${eventCode}" already exists`);
       }
 
+      const createdBy =
+        actorUserId !== null && actorUserId !== undefined ? Number(actorUserId) : null;
+
       return eventRepository.create({
+        createdBy,
         eventCode,
         name,
         description,
@@ -193,8 +208,9 @@ export function createEventService({ eventRepository }) {
       });
     },
 
-    async update(rawId, payload = {}) {
+    async update(rawId, payload = {}, actorUserId = null) {
       const existing = await requireExistingEvent(rawId);
+      assertEventOwnership(existing, actorUserId);
       const id = existing.id;
 
       const eventCode =
@@ -273,8 +289,9 @@ export function createEventService({ eventRepository }) {
       });
     },
 
-    async addSeats(rawId, payload = {}) {
+    async addSeats(rawId, payload = {}, actorUserId = null) {
       const existing = await requireExistingEvent(rawId);
+      assertEventOwnership(existing, actorUserId);
       const seats = parseWholeSeats(payload.seats, { min: 1, fieldName: 'seats' });
       if (!Number.isSafeInteger(existing.total_seats + seats)) {
         throw new BadRequestError('Added seats exceed maximum supported capacity');
@@ -282,8 +299,9 @@ export function createEventService({ eventRepository }) {
       return eventRepository.addSeats(existing.id, seats);
     },
 
-    async delete(rawId) {
+    async delete(rawId, actorUserId = null) {
       const existing = await requireExistingEvent(rawId);
+      assertEventOwnership(existing, actorUserId);
       const id = existing.id;
 
       if (await eventRepository.hasBookings(id)) {

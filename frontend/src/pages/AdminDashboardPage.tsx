@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminApi } from '../services/adminApi';
 import { eventApi } from '../services/eventApi';
 import { getErrorMessage } from '../services/api';
+import { useAuth } from '../hooks/useAuth';
 import { EVENTIX_DATA_CHANGED_EVENT, type EventixRefreshScope } from '../services/assistantApi';
 import { ModalDialog } from '../components/ModalDialog';
 import { CoverImagePicker } from '../components/CoverImagePicker';
@@ -38,6 +39,7 @@ const EMPTY_FORM: EventPayload = {
 };
 
 export function AdminDashboardPage() {
+  const { user } = useAuth();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [recentBookings, setRecentBookings] = useState<BookingItem[]>([]);
@@ -78,8 +80,11 @@ export function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
+    setStats(null);
+    setEvents([]);
+    setRecentBookings([]);
     loadDashboard();
-  }, [loadDashboard]);
+  }, [loadDashboard, user?.id]);
 
   useEffect(() => {
     const onDataChanged = (e: Event) => {
