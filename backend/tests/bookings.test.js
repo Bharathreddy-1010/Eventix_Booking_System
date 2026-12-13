@@ -263,4 +263,64 @@ describe('Ticket Booking API (/api/events/:id/book, /api/bookings/me)', () => {
     expect(recentBookingsRes.body.bookings).toHaveLength(1);
     expect(recentBookingsRes.body.bookings[0].user_email).toBe('user@eventix.com');
   });
+
+  it('records validated payment_method, payment_label, and server payment_reference across booking history', async () => {
+    const event = await createEventAsAdmin(ctx.app, adminToken, {
+      name: 'UPI Checkout Concert',
+      ticket_price: 999,
+      seats_available: 15,
+    });
+
+    const upiRes = await request(ctx.app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        tickets: 2,
+        payment_method: 'UPI',
+        payment_label: 'aarav@okicici',
+      });
+
+    expect(upiRes.status).toBe(201);
+    expect(upiRes.body.booking).toMatchObject({
+      tickets: 2,
+      payment_method: 'upi',
+      payment_label: 'aarav@okicici',
+    });
+    expect(upiRes.body.booking.payment_reference).toMatch(/^PAY-UPI-[A-F0-9]{8}$/);
+
+    const defaultRes = await request(ctx.app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${otherUserToken}`)
+      .send({ tickets: 1 });
+    expect(defaultRes.status).toBe(201);
+    expect(defaultRes.body.booking.payment_method).toBe('direct');
+    expect(defaultRes.body.booking.payment_reference).toMatch(/^PAY-DIRECT-[A-F0-9]{8}$/);
+
+    const historyRes = await request(ctx.app)
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(historyRes.status).toBe(200);
+    expect(historyRes.body.bookings[0]).toMatchObject({
+      payment_method: 'upi',
+      payment_label: 'aarav@okicici',
+      payment_reference: upiRes.body.booking.payment_reference,
+    });
+  });
+
+  it('rejects unsupported payment methods with 400 without modifying seats', async () => {
+    const event = await createEventAsAdmin(ctx.app, adminToken, {
+      seats_available: 10,
+    });
+
+    for (const invalidMethod of ['crypto', '', 123]) {
+      const res = await request(ctx.app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2, payment_method: invalidMethod });
+      expect(res.status).toBe(400);
+    }
+
+    const eventAfter = await request(ctx.app).get(`/api/events/${event.id}`);
+    expect(eventAfter.body.event.seats_available).toBe(10);
+  });
 });
