@@ -2,6 +2,13 @@ import crypto from 'node:crypto';
 import { BadRequestError } from '../utils/errors.js';
 
 const ALLOWED_PAYMENT_METHODS = new Set(['upi', 'netbanking', 'card', 'wallet', 'direct']);
+const DEFAULT_PAYMENT_LABELS = {
+  upi: 'UPI',
+  netbanking: 'Netbanking',
+  card: 'Credit / Debit Card',
+  wallet: 'Wallet',
+  direct: 'Instant Box Office',
+};
 
 /** Parse and validate a strictly positive safe integer parameter from request input. */
 function parsePositiveInt(value, fieldName) {
@@ -32,7 +39,7 @@ function parsePaymentDetails(rawMethod, rawLabel) {
     paymentMethod = normalized;
   }
 
-  let paymentLabel = paymentMethod === 'direct' ? 'Instant Box Office' : paymentMethod.toUpperCase();
+  let paymentLabel = DEFAULT_PAYMENT_LABELS[paymentMethod];
   if (typeof rawLabel === 'string' && rawLabel.trim()) {
     paymentLabel = rawLabel.trim().slice(0, 80);
   }

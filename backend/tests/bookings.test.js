@@ -305,6 +305,32 @@ describe('Ticket Booking API (/api/events/:id/book, /api/bookings/me)', () => {
       payment_label: 'aarav@okicici',
       payment_reference: upiRes.body.booking.payment_reference,
     });
+
+    const nbRes = await request(ctx.app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1, payment_method: 'netbanking' });
+    expect(nbRes.status).toBe(201);
+    expect(nbRes.body.booking).toMatchObject({
+      payment_method: 'netbanking',
+      payment_label: 'Netbanking',
+    });
+    expect(nbRes.body.booking.payment_reference).toMatch(/^PAY-NETBANKING-[A-F0-9]{8}$/);
+
+    const reopenedDb = await ctx.reopen();
+    try {
+      const persisted = await reopenedDb.get(
+        'SELECT payment_method, payment_label, payment_reference FROM bookings WHERE id = $1',
+        [upiRes.body.booking.id]
+      );
+      expect(persisted).toEqual({
+        payment_method: 'upi',
+        payment_label: 'aarav@okicici',
+        payment_reference: upiRes.body.booking.payment_reference,
+      });
+    } finally {
+      await reopenedDb.close();
+    }
   });
 
   it('rejects unsupported payment methods with 400 without modifying seats', async () => {
