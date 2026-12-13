@@ -373,8 +373,10 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
               message: {
                 content: JSON.stringify({
                   intent: 'book_tickets',
-                  event_code: 'THT-GROQ-1',
-                  tickets: 2,
+                  parameters: {
+                    event_code: 'THT-GROQ-1',
+                    quantity: 2,
+                  },
                   reply: 'Reserved two seats for Royal Shakespeare Night via NaviBoo.',
                 }),
               },
@@ -395,7 +397,7 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
           config: {
             ...config,
             groqApiKey: 'test-groq-key',
-            groqModel: 'llama-3.3-70b-versatile',
+            groqModel: 'openai/gpt-oss-120b',
           },
           fetchFn: mockFetch,
         }),
@@ -424,6 +426,9 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
       expect(groqCalls.length).toBeGreaterThanOrEqual(1);
       expect(groqCalls[0].url).toBe('https://api.groq.com/openai/v1/chat/completions');
       expect(groqCalls[0].init.headers.Authorization).toBe('Bearer test-groq-key');
+      const sentBody = JSON.parse(groqCalls[0].init.body);
+      expect(sentBody.model).toBe('openai/gpt-oss-120b');
+      expect(sentBody.reasoning_effort).toBe('low');
       expect(res.body.intent).toBe('book_tickets');
       expect(res.body.provider).toBe('groq');
       expect(res.body.data.booking.tickets).toBe(2);

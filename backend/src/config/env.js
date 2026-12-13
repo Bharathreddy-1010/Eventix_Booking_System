@@ -23,6 +23,6 @@ export function getConfig() {
     adminEmail: process.env.ADMIN_EMAIL || 'admin@eventix.com',
     adminPassword: process.env.ADMIN_PASSWORD || 'Admin@Eventix2026',
     groqApiKey: process.env.GROQ_API_KEY ? process.env.GROQ_API_KEY.trim() : '',
-    groqModel: (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim(),
+    groqModel: (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim(),
   };
 }

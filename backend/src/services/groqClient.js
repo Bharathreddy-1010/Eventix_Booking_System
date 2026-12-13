@@ -23,15 +23,27 @@ function safeJsonParse(rawText) {
  */
 export function createGroqClient({
   apiKey = '',
-  model = 'llama-3.3-70b-versatile',
+  model = 'openai/gpt-oss-120b',
   fetchFn = globalThis.fetch,
 } = {}) {
   const trimmedKey = typeof apiKey === 'string' ? apiKey.trim() : '';
-  const activeModel = typeof model === 'string' && model.trim() ? model.trim() : 'llama-3.3-70b-versatile';
+  const activeModel = typeof model === 'string' && model.trim() ? model.trim() : 'openai/gpt-oss-120b';
 
   async function callGroqJson(messages, { temperature = 0.1 } = {}) {
     if (!trimmedKey || typeof fetchFn !== 'function') {
       return null;
+    }
+
+    const requestBody = {
+      model: activeModel,
+      temperature,
+      max_completion_tokens: 800,
+      response_format: { type: 'json_object' },
+      messages,
+    };
+
+    if (activeModel.toLowerCase().includes('gpt-oss')) {
+      requestBody.reasoning_effort = 'low';
     }
 
     try {
@@ -41,14 +53,9 @@ export function createGroqClient({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${trimmedKey}`,
         },
-        body: JSON.stringify({
-          model: activeModel,
-          temperature,
-          response_format: { type: 'json_object' },
-          messages,
-        }),
+        body: JSON.stringify(requestBody),
         signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
-          ? AbortSignal.timeout(8000)
+          ? AbortSignal.timeout(4500)
           : undefined,
       });
 

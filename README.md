@@ -82,7 +82,7 @@ Eventix/
 - **Past Event Protection:** Past/started events cannot be booked or cancelled.
 - **Owner-Only Cancellation:** Only the booking owner can cancel before the event starts; duplicate cancellations are rejected (`409`), and seats are atomically restored.
 - **Admin Dashboard:** Create/update/delete events, add seats (`POST /api/events/:id/add-seats`), view aggregate statistics, and inspect recent bookings.
-- **NaviBoo AI Assistant (`POST /api/assistant/chat`):** Interactive floating chat drawer powered optionally by **Groq API (`llama-3.3-70b-versatile`)** with deterministic local NLU fallback—handles event discovery/filtering, atomic ticket booking & clarification, booking tracking/cancellation, page navigation, and RBAC-enforced Admin actions (guided event creation, seat additions, updates, deletions, analytics).
+- **NaviBoo AI Assistant (`POST /api/assistant/chat`):** Interactive floating chat drawer powered optionally by **Groq API (`openai/gpt-oss-120b`)** with deterministic local NLU fallback—handles event discovery/filtering, atomic ticket booking & clarification, booking tracking/cancellation, page navigation, and RBAC-enforced Admin actions (guided event creation, seat additions, updates, deletions, analytics).
 
 ---
 

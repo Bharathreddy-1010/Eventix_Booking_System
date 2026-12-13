@@ -74,6 +74,26 @@ function formatMissingFieldsPrompt(draft, missingFields) {
   return `${prefix}Please provide the remaining event details: ${missingFields.join(', ')}. Example: "code CON-2027-MID, venue Courtyard Bengaluru, date 2027-06-20T19:30:00Z, price 899, seats 150".`;
 }
 
+function normalizeGroqParsedIntent(raw) {
+  if (!raw || typeof raw.intent !== 'string' || !raw.intent.trim()) {
+    return null;
+  }
+  const nested =
+    raw.parameters && typeof raw.parameters === 'object' ? raw.parameters : {};
+  const merged = { ...nested, ...raw };
+
+  return {
+    ...merged,
+    intent: merged.intent.trim(),
+    event_id: merged.event_id ?? merged.eventId,
+    event_code: merged.event_code ?? merged.eventCode ?? merged.code,
+    event_name: merged.event_name ?? merged.eventName ?? merged.name,
+    tickets: merged.tickets ?? merged.quantity,
+    booking_id: merged.booking_id ?? merged.bookingId,
+    seats: merged.seats ?? merged.seat_count,
+  };
+}
+
 export function createAssistantService({
   eventRepository,
   eventService,
@@ -444,14 +464,16 @@ export function createAssistantService({
           eventService.listUpcoming().catch(() => []),
           bookingService.getMyBookings(userId).catch(() => []),
         ]);
-        const groqParsed = await groqClient.parseIntent({
-          message: trimmedMessage,
-          userRole,
-          context,
-          upcomingEvents,
-          userBookings,
-        });
-        if (groqParsed && typeof groqParsed.intent === 'string' && groqParsed.intent.trim()) {
+        const groqParsed = normalizeGroqParsedIntent(
+          await groqClient.parseIntent({
+            message: trimmedMessage,
+            userRole,
+            context,
+            upcomingEvents,
+            userBookings,
+          })
+        );
+        if (groqParsed) {
           parsed = groqParsed;
           provider = 'groq';
         }

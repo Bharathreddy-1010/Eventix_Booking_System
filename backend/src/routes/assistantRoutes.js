@@ -15,7 +15,7 @@ export function createAssistantRouter({ db, authenticate, config = {}, fetchFn =
 
   const groqClient = createGroqClient({
     apiKey: config.groqApiKey || '',
-    model: config.groqModel || 'llama-3.3-70b-versatile',
+    model: config.groqModel || 'openai/gpt-oss-120b',
     fetchFn: fetchFn || globalThis.fetch,
   });
 
