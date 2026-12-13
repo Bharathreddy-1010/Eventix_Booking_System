@@ -1,5 +1,8 @@
 # Eventix — Full-Stack Event Ticket Booking System
 
+Live link: https://eventixbookingsystem-hihj-dwsbbjeqg.vercel.app/
+Demo link: https://drive.google.com/file/d/1EHDIDJLy9QCQKWMQeIlvjeSgBTDZHCI_/view?usp=sharing
+
 Eventix is a full-stack Event Discovery and Ticket Booking platform built with **React, TypeScript, Tailwind CSS, GSAP + ScrollTrigger, Lenis**, and a **Node.js + Express** REST API backed by **PostgreSQL** (`pg`) and persistent file-backed **SQLite** (`better-sqlite3`), developed following **Test-Driven Development (TDD)** and deployed on **Vercel**.
 
 ---
