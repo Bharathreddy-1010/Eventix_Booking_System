@@ -41,25 +41,25 @@ Eventix/
 ├── backend/
 │   ├── src/
 │   │   ├── config/          # Environment & configuration loader
-│   │   ├── controllers/     # HTTP request/response handlers
+│   │   ├── controllers/     # HTTP request/response handlers (incl. assistantController)
 │   │   ├── database/        # Dual-engine PostgreSQL & SQLite clients, migrations, seeder
 │   │   ├── middleware/      # JWT authentication, RBAC, centralized error handler
 │   │   ├── models/          # Data access & atomic transactional queries
-│   │   ├── routes/          # Express route definitions
-│   │   ├── services/        # Business rules & validation
+│   │   ├── routes/          # Express route definitions (auth, events, bookings, admin, assistant)
+│   │   ├── services/        # Business rules, Groq client, NaviBoo assistant & NLU parser
 │   │   ├── utils/           # Typed AppError classes
 │   │   ├── app.js           # Express app factory
 │   │   └── server.js        # Server entrypoint & graceful shutdown
-│   ├── tests/               # Vitest + Supertest TDD suites (9 files, 63 tests)
+│   ├── tests/               # Vitest + Supertest TDD suites (10 files, 73 tests)
 │   └── .env.example
 ├── frontend/
 │   ├── src/
 │   │   ├── animations/      # Lenis + GSAP ScrollTrigger provider
-│   │   ├── components/      # Reusable UI, native <dialog> modals, EventCard
+│   │   ├── components/      # Reusable UI, native <dialog> modals, EventCard, ChatbotWidget (NaviBoo)
 │   │   ├── hooks/           # Auth context & reduced-motion hook
 │   │   ├── layouts/         # Semantic page layout & footer
 │   │   ├── pages/           # Home, EventDetails, Login, Register, MyBookings, AdminDashboard
-│   │   ├── services/        # Axios client & modular API clients
+│   │   ├── services/        # Axios client & modular API clients (incl. assistantApi)
 │   │   ├── styles/          # Design tokens & Tailwind entry
 │   │   └── types/           # Shared TypeScript interfaces
 │   └── .env.example
@@ -83,6 +83,28 @@ Eventix/
 - **Owner-Only Cancellation:** Only the booking owner can cancel before the event starts; duplicate cancellations are rejected (`409`), and seats are atomically restored.
 - **Admin Dashboard:** Create/update/delete events, add seats (`POST /api/events/:id/add-seats`), view aggregate statistics, and inspect recent bookings.
 - **NaviBoo AI Assistant (`POST /api/assistant/chat`):** Interactive floating chat drawer powered optionally by **Groq API (`openai/gpt-oss-120b`)** with deterministic local NLU fallback—handles event discovery/filtering, atomic ticket booking & clarification, booking tracking/cancellation, page navigation, and RBAC-enforced Admin actions (guided event creation, seat additions, updates, deletions, analytics).
+
+---
+
+## NaviBoo AI Assistant
+
+**NaviBoo** is Eventix's built-in role-aware AI assistant accessible from the floating drawer on every page ([`ChatbotWidget.tsx`](frontend/src/components/ChatbotWidget.tsx)).
+
+### Capabilities by Role
+- **Guest (Before Login):** Navigates directly to Login (`/login`), Create Account (`/register`), or Events (`/`) via natural-language prompts or quick action chips.
+- **Authenticated User:**
+  - **Discovery & Search:** Find upcoming events by category, venue, or price range (e.g., `"Find music concerts in Bengaluru under 2000"`) with clickable inline event cards.
+  - **Ticket Booking & Clarification:** Book directly (`"Book 2 tickets for CON-2026-ARJ"`) or clarify ticket count across turns, using the same atomic PostgreSQL `FOR UPDATE` / SQLite `BEGIN IMMEDIATE` transaction engine.
+  - **Tracking & Cancellation:** Track booking status (`"Track my bookings"`, `"Track booking #1"`) and cancel owned bookings with automatic seat restoration.
+  - **Page Navigation & Live Sync:** Navigate via React Router (`"Take me to my bookings page"`) and automatically refresh open views (`Home`, `EventDetails`, `MyBookings`, `AdminDashboard`) after mutations.
+- **Admin (`role === 'admin'`):**
+  - **Guided & Single-Shot Event Creation:** Create events in one prompt or across multi-turn prompts with automatic default cover selection, plus strict duplicate-code protection.
+  - **Inventory & Analytics:** Add seats (`"Add 50 seats to event 1"`), update price/venue, delete events, view recent bookings, and inspect KPI revenue stats—while strictly rejecting non-admin attempts with `403 Forbidden`.
+
+### Hybrid Groq GPT-OSS + Deterministic Architecture
+- **Optional Groq LLM (`openai/gpt-oss-120b`):** Configured via `GROQ_API_KEY` (and optional `GROQ_MODEL`, defaulting to `openai/gpt-oss-120b` with `reasoning_effort: 'low'` and a `6s` timeout guard) in `backend/.env` or Vercel Environment Variables ([`groqClient.js`](backend/src/services/groqClient.js)).
+- **Resilient Fallback & Security:** All mutations route strictly through validated [`eventService.js`](backend/src/services/eventService.js) and [`bookingService.js`](backend/src/services/bookingService.js) (never letting the LLM execute raw SQL or bypass RBAC). If `GROQ_API_KEY` is unset or Groq fails/times out, [`assistantParser.js`](backend/src/services/assistantParser.js) seamlessly handles NLU and response generation locally.
+- **Diagnostics:** `GET /api/health` exposes non-secret `groqEnabled` and `groqModel` fields, and `POST /api/assistant/chat` returns `provider` (`"groq"` or `"local"`) alongside `groqStatus`.
 
 ---
 
@@ -188,7 +210,7 @@ See [`screenshots/README.md`](screenshots/README.md) for the complete screenshot
 
 ### How I Used AI
 1. **Design & Architecture Alignment:** Analyzed the reference layouts and built a cohesive dark luxury editorial design system (`Playfair Display` + `Inter`, `#0D0D0D` / `#141414` / `#F5F3EF` / `#FF4B32`, full-screen video backgrounds) alongside a **Node.js + Express** clean layered architecture supporting both **PostgreSQL** (`pg`) and persistent **SQLite** (`better-sqlite3`).
-2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, atomic concurrent bookings, cancellations, seat management, database integrity, PostgreSQL SQL translation, and Vercel serverless initialization—committing each Red, Green, and Refactor step until all **63 tests across 9 suites** passed.
+2. **Test-Driven Development (Red → Green → Refactor):** Wrote failing Vitest + Supertest tests first across authentication/RBAC, event CRUD/search, atomic concurrent bookings, cancellations, seat management, database integrity, PostgreSQL SQL translation, Vercel serverless initialization, and NaviBoo AI NLU/RBAC—committing each Red, Green, and Refactor step until all **73 tests across 10 suites** passed.
 3. **Frontend & Accessibility:** Built shared CSS design tokens, accessible native `<dialog>` modals (guided by Modern Web Guidance), keyboard focus rings, single-row category tabs, date-first event cards, and full route coverage (`Home`, `EventDetails`, `MyBookings`, `Login`, `Register`, `AdminDashboard`).
 4. **Transparency & Auditability:** Every AI-assisted commit includes the `Co-authored-by:` trailer, and the complete, unedited session transcript is preserved in [`prompts/antigravity-session-transcript.jsonl`](prompts/antigravity-session-transcript.jsonl), [`prompts/prompts.md`](prompts/prompts.md).
 

@@ -22,6 +22,12 @@ Chronological, unedited record of all user prompts used across planning, UI/UX d
 | Prompt 14 | Deployment | Separate Database + Vercel Full-Stack Feasibility |
 | Prompt 15 | Deployment Debug | Vercel Build Error Logs & Deployment Fix |
 | Prompt 16 | Deployment Debug | Post-Deployment Database & Login Troubleshooting |
+| Prompt 17 | Documentation | Full Test Report Compilation Request |
+| Prompt 18 | Documentation | Organize Prompt History in prompts.md |
+| Prompt 19 | UI & UX Polish | Fix Modal/Chat Scroll Direction & Rename Assistant to NaviBoo |
+| Prompt 20 | AI Integration | Integrate Groq API Key & Switch to GPT Model for Vercel |
+| Prompt 21 | Deployment Debug | Vercel Groq Deployment Check & Build Logs |
+| Prompt 22 | UI Bug Fix | Reserve Tickets Stepper Plus/Minus Icon Visibility Fix |
 
 ---
 
@@ -1072,3 +1078,117 @@ these are the logs so pls deploy
 *Phase: Deployment Debug*
 
 actually it deployed but the lgin or database is not working i think
+
+---
+
+## Prompt 17 — Full Test Report Compilation Request
+
+*Phase: Documentation*
+
+update the [TEST_REPORT.md](file;file:///Users/bharathreddy/Desktop/Eventix/TEST_REPORT.md) and include all the test cases we had  performed from the start of the application to till now
+
+---
+
+## Prompt 18 — Organize Prompt History in prompts.md
+
+*Phase: Documentation*
+
+so i had created a [prompts.md](file;file:///Users/bharathreddy/Desktop/Eventix/prompts/prompts.md) and pasted all the prompts i had used now you have to craft the file in a understandable way and pls dont touch the prompts just align them cleanly and push it
+
+---
+
+## Prompt 19 — Fix Modal/Chat Scroll Direction & Rename Assistant to NaviBoo
+
+*Phase: UI & UX Polish*
+
+the problem is when im trying to scroll in the create event page the scrolling is done backward same thing happening in the AI assistant and name the assistant as NaviBoo
+
+---
+
+## Prompt 20 — Integrate Groq API Key & Switch to GPT Model for Vercel
+
+*Phase: AI Integration*
+
+so this is the Groq API key integrate it and the llama-3.3-70b-versatile model is availble change it to any GPT model and make sure it works on vercel also 
+
+---
+
+## Prompt 21 — Vercel Groq Deployment Check & Build Logs
+
+*Phase: Deployment Debug*
+
+the groq key is working in local but when i deployed it its not working here are the logs 
+
+```text
+12:14:38.312 Running build in Washington, D.C., USA (East) – iad1
+12:14:38.313 Build machine configuration: 2 cores, 8 GB
+12:14:38.342 Skipping build cache, deployment was triggered without cache.
+12:14:38.369 Cloning github.com/Bharathreddy-1010/Eventix_Booking_System (Branch: main, Commit: 84f2e66)
+12:14:39.662 Cloning completed: 1.292s
+12:14:40.421 Running "vercel build"
+12:14:40.438 Vercel CLI 68.9.0
+12:14:41.488 Running "install" command: `npm --prefix frontend install && npm --prefix backend install --omit=optional`...
+12:14:42.281 npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+12:14:46.580 
+12:14:46.580 added 125 packages, and audited 132 packages in 5s
+12:14:46.581 
+12:14:46.582 22 packages are looking for funding
+12:14:46.582   run `npm fund` for details
+12:14:46.582 
+12:14:46.582 found 0 vulnerabilities
+12:14:46.583 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+12:14:46.583 npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+12:14:46.583 npm warn install-scripts
+12:14:46.584 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+12:14:46.889 npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+12:14:49.122 
+12:14:49.123 added 173 packages, and audited 174 packages in 2s
+12:14:49.123 
+12:14:49.123 41 packages are looking for funding
+12:14:49.123   run `npm fund` for details
+12:14:49.131 
+12:14:49.131 3 vulnerabilities (1 moderate, 2 critical)
+12:14:49.131 
+12:14:49.131 To address all issues (including breaking changes), run:
+12:14:49.131   npm audit fix --force
+12:14:49.131 
+12:14:49.131 Run `npm audit` for details.
+12:14:49.132 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+12:14:49.132 npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+12:14:49.132 npm warn install-scripts
+12:14:49.132 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+12:14:49.409 npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+12:14:49.434 
+12:14:49.435 > eventix-frontend@1.0.0 build
+12:14:49.435 > tsc -b && vite build
+12:14:49.435 
+12:14:54.408 vite v6.4.6 building for production...
+12:14:54.493 transforming...
+12:14:57.454 ✓ 1704 modules transformed.
+12:14:57.656 rendering chunks...
+12:14:57.857 computing gzip size...
+12:14:57.875 dist/index.html                                 1.10 kB │ gzip:   0.56 kB
+12:14:57.875 dist/assets/home page -HNM7mKaz.mp4         4,066.93 kB
+12:14:57.875 dist/assets/common animation-Bm0xlqh5.mp4   8,360.79 kB
+12:14:57.875 dist/assets/login page-BaJsfRJC.mp4        13,369.78 kB
+12:14:57.875 dist/assets/index-BKpTfOq4.css                 31.43 kB │ gzip:   6.84 kB
+12:14:57.875 dist/assets/react-vendor-Rc_-Un1Z.js           51.49 kB │ gzip:  18.12 kB
+12:14:57.875 dist/assets/motion-vendor-BZ3SF4kR.js          94.55 kB │ gzip:  34.33 kB
+12:14:57.875 dist/assets/index-DoKqpn31.js                 415.77 kB │ gzip: 128.57 kB
+12:14:57.875 ✓ built in 3.44s
+12:14:59.045 Build Completed in /vercel/output [18s]
+12:14:59.086 Deploying outputs...
+12:15:01.527 Deployment completed
+12:15:01.531 Creating build cache...
+12:15:11.124 Created build cache: 10s
+12:15:11.125 Uploading build cache [50.39 MB]
+12:15:11.844 Build cache uploaded: 719.000ms
+```
+
+---
+
+## Prompt 22 — Reserve Tickets Stepper Plus/Minus Icon Visibility Fix
+
+*Phase: UI Bug Fix*
+
+so in this page so i cant able to see the "+" icon and "-" icon but everything is working perfect like i can able to increase and decrease the tickets when i click on it 
