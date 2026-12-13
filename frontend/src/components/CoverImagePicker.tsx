@@ -105,7 +105,10 @@ export function CoverImagePicker({ value, onChange }: CoverImagePickerProps) {
       </div>
 
       {/* Scrollable Thumbnail Grid */}
-      <div className="grid max-h-[240px] grid-cols-2 gap-2.5 overflow-y-auto rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-2.5 sm:grid-cols-3 md:grid-cols-4">
+      <div
+        data-lenis-prevent
+        className="grid max-h-[240px] grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] p-2.5 sm:grid-cols-3 md:grid-cols-4"
+      >
         {visibleImages.map((img) => {
           const isSelected = value === img.url;
           return (

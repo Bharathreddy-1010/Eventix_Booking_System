@@ -413,8 +413,8 @@ export function createAssistantService({
       default: {
         const fallbackHelp =
           userRole === 'admin'
-            ? 'I am Eventix AI Concierge. I can help you search & book tickets, track or cancel bookings, navigate pages, create/update/delete events, add seats, and inspect admin analytics.'
-            : 'I am Eventix AI Concierge. I can help you search upcoming events, book tickets, track or cancel your bookings, and navigate across Eventix.';
+            ? 'I am NaviBoo, your Eventix AI Assistant. I can help you search & book tickets, track or cancel bookings, navigate pages, create/update/delete events, add seats, and inspect admin analytics.'
+            : 'I am NaviBoo, your Eventix AI Assistant. I can help you search upcoming events, book tickets, track or cancel your bookings, and navigate across Eventix.';
         return {
           intent: parsed.intent === 'chat' ? 'chat' : 'help',
           reply: parsed.reply || fallbackHelp,

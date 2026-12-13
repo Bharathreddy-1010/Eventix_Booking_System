@@ -59,7 +59,7 @@ function getWelcomeMessage(isAuthenticated: boolean, isAdmin: boolean, name?: st
     return {
       id: 'welcome-guest',
       sender: 'assistant',
-      text: 'Welcome to Eventix Concierge. Sign in to search & book tickets, track bookings, or manage events as an Admin. I can help you navigate right now.',
+      text: 'Welcome to NaviBoo. Sign in to search & book tickets, track bookings, or manage events as an Admin. I can help you navigate right now.',
       suggestions: getStarterSuggestions(false, false),
     };
   }
@@ -68,8 +68,8 @@ function getWelcomeMessage(isAuthenticated: boolean, isAdmin: boolean, name?: st
     id: `welcome-${isAdmin ? 'admin' : 'user'}`,
     sender: 'assistant',
     text: isAdmin
-      ? `Hi ${name || 'Admin'}. Admin Concierge is ready—you can create/update/delete events, add seats, inspect analytics, or book and track tickets directly here.`
-      : `Hi ${name || 'there'}. Ask me to discover events, reserve seats, track or cancel bookings, or jump to any page.`,
+      ? `Hi ${name || 'Admin'}. NaviBoo Admin Mode is ready—you can create/update/delete events, add seats, inspect analytics, or book and track tickets directly here.`
+      : `Hi ${name || 'there'}. I'm NaviBoo—ask me to discover events, reserve seats, track or cancel bookings, or jump to any page.`,
     suggestions: getStarterSuggestions(true, isAdmin),
   };
 }
@@ -87,7 +87,7 @@ export function ChatbotWidget() {
     getWelcomeMessage(isAuthenticated, isAdmin, user?.name),
   ]);
 
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const authKey = `${isAuthenticated}-${isAdmin}-${user?.id ?? 'guest'}`;
@@ -103,7 +103,9 @@ export function ChatbotWidget() {
 
   useEffect(() => {
     if (open) {
-      scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      if (messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+      }
       const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
       return () => window.clearTimeout(timer);
     }
@@ -246,7 +248,8 @@ export function ChatbotWidget() {
       {open ? (
         <section
           role="dialog"
-          aria-label="Eventix AI Concierge"
+          data-lenis-prevent
+          aria-label="NaviBoo AI Assistant"
           className="flex h-[min(600px,calc(100vh-5.5rem))] w-[calc(100vw-2rem)] max-w-[420px] flex-col overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] shadow-2xl"
         >
           {/* Header */}
@@ -256,7 +259,7 @@ export function ChatbotWidget() {
                 <Bot className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-base leading-tight font-bold">Eventix Concierge</h2>
+                <h2 className="text-base leading-tight font-bold">NaviBoo</h2>
                 <p className="text-[11px] font-medium tracking-wider text-[var(--color-ink-secondary)] uppercase">
                   {isAuthenticated
                     ? isAdmin
@@ -269,7 +272,7 @@ export function ChatbotWidget() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close Eventix Concierge"
+              aria-label="Close NaviBoo"
               className="rounded-[6px] border border-[var(--color-border)] p-1.5 text-[var(--color-ink-secondary)] transition-colors hover:border-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -277,7 +280,11 @@ export function ChatbotWidget() {
           </header>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div
+            ref={messagesContainerRef}
+            data-lenis-prevent
+            className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
+          >
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -401,7 +408,6 @@ export function ChatbotWidget() {
                 </div>
               </div>
             )}
-            <div ref={scrollEndRef} />
           </div>
 
           {/* Quick Suggestion Chips */}
@@ -438,7 +444,7 @@ export function ChatbotWidget() {
                     ? 'Enter number of tickets...'
                     : 'Ask to book, track, navigate, or create event...'
               }
-              aria-label="Message Eventix Concierge"
+              aria-label="Message NaviBoo"
               className="flex-1 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[14px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-accent)] focus:outline-none"
             />
             <button
@@ -455,13 +461,13 @@ export function ChatbotWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open Eventix AI Concierge"
+          aria-label="Open NaviBoo AI Assistant"
           className="inline-flex items-center gap-2.5 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 py-3 text-[14px] font-semibold text-[var(--color-ink)] shadow-xl transition-colors hover:border-[var(--color-accent)]"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[var(--color-accent)] text-[var(--color-on-accent)]">
             <MessageSquare className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span>Eventix Concierge</span>
+          <span>NaviBoo</span>
         </button>
       )}
     </div>

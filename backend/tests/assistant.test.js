@@ -70,6 +70,13 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
       .send({ message: '   ' });
     expect(blank.status).toBe(400);
     expect(blank.body.error.code).toBe('BAD_REQUEST');
+
+    const greeting = await request(ctx.app)
+      .post('/api/assistant/chat')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ message: 'help' });
+    expect(greeting.status).toBe(200);
+    expect(greeting.body.reply).toContain('NaviBoo');
   });
 
   it('discovers and filters upcoming events by category, venue, and max price', async () => {
@@ -368,7 +375,7 @@ describe('AI Chatbot Assistant API (/api/assistant/chat)', () => {
                   intent: 'book_tickets',
                   event_code: 'THT-GROQ-1',
                   tickets: 2,
-                  reply: 'Reserved two seats for Royal Shakespeare Night via Eventix Concierge.',
+                  reply: 'Reserved two seats for Royal Shakespeare Night via NaviBoo.',
                 }),
               },
             },

@@ -92,7 +92,7 @@ export function createGroqClient({
       }));
 
       const systemPrompt = [
-        'You are Eventix AI Concierge, an intent router for an Event Ticket Booking System.',
+        'You are NaviBoo, the AI Assistant for Eventix (an Event Ticket Booking System).',
         'Always respond with valid JSON only.',
         `Current user role: "${userRole}". Current page: "${context.currentPath || '/'}".`,
         context.pendingAction
@@ -121,7 +121,7 @@ export function createGroqClient({
           {
             role: 'system',
             content:
-              'You are Eventix AI Concierge. Write a crisp, helpful response grounded strictly in the provided verified database execution JSON. Never invent IDs, counts, or prices. Respond with JSON {"reply": "..."}.',
+              'You are NaviBoo, the AI Assistant for Eventix. Write a crisp, helpful response grounded strictly in the provided verified database execution JSON. Never invent IDs, counts, or prices. Respond with JSON {"reply": "..."}.',
           },
           {
             role: 'user',

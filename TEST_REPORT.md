@@ -146,7 +146,7 @@
 | 10. PostgreSQL Client & Async Seed/Migration | `4dab0ae`, `7fa1d4c` | `a456d1c`, `db17ba4`, `6d76563` | — |
 | 11. Vercel Serverless Handler & Deploy Config | `ff2a7d1` | `6ce38a3`, `e3a93f2` | — |
 | 12. Vercel Same-Host Production Alias CORS Fix | `8f9ea8a` | `702fb00` | — |
-| 13. AI Chatbot Concierge & Groq NLU API | `065165c` | `63e621a` | `63e621a` *(+ UI `0d51bb2`)* |
+| 13. NaviBoo AI Assistant & Groq NLU API | `59a250a` | `a1f3442` | `a1f3442` *(+ UI `ca1652c`)* |
 
 ---
 

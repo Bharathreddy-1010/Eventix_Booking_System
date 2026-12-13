@@ -30,6 +30,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.4,
+      allowNestedScroll: true,
+      prevent: (node) =>
+        Boolean(node?.closest?.('[data-lenis-prevent], dialog:modal, [role="dialog"]')),
     });
 
     lenisRef.current = lenis;
@@ -42,7 +45,25 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const syncModalScrollLock = () => {
+      if (document.querySelector('dialog[open]')) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+
+    syncModalScrollLock();
+    const observer = new MutationObserver(syncModalScrollLock);
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open'],
+      childList: true,
+    });
+
     return () => {
+      observer.disconnect();
       gsap.ticker.remove(tick);
       lenis.off('scroll', ScrollTrigger.update);
       lenis.destroy();
