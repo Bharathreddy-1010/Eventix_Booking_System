@@ -27,6 +27,9 @@ function mapBookingRow(row) {
     booking_date: toIsoTimestamp(row.booking_date),
     status: row.status,
     cancelled_at: toIsoTimestamp(row.cancelled_at),
+    payment_method: row.payment_method || 'direct',
+    payment_label: row.payment_label || 'Instant Box Office',
+    payment_reference: row.payment_reference || '',
   };
 
   if (row.event_name !== undefined) {
@@ -121,7 +124,15 @@ export function createBookingRepository(db) {
   const { dialect } = db;
 
   return {
-    bookTicketsAtomic({ userId, eventId, tickets, nowIso }) {
+    bookTicketsAtomic({
+      userId,
+      eventId,
+      tickets,
+      nowIso,
+      paymentMethod = 'direct',
+      paymentLabel = 'Instant Box Office',
+      paymentReference = '',
+    }) {
       return db.withTransaction(async (tx) => {
         const user = await tx.get('SELECT id FROM users WHERE id = $1', [userId]);
         if (!user) {
@@ -154,11 +165,21 @@ export function createBookingRepository(db) {
           `INSERT INTO bookings (
              user_id, event_id, tickets,
              ticket_price_at_booking_cents, total_price_cents,
-             booking_date, status
+             booking_date, status, payment_method, payment_label, payment_reference
            )
-           VALUES ($1, $2, $3, $4, $5, $6, 'confirmed')
+           VALUES ($1, $2, $3, $4, $5, $6, 'confirmed', $7, $8, $9)
            RETURNING id`,
-          [userId, eventId, tickets, priceCents, totalPriceCents, nowIso]
+          [
+            userId,
+            eventId,
+            tickets,
+            priceCents,
+            totalPriceCents,
+            nowIso,
+            paymentMethod,
+            paymentLabel,
+            paymentReference,
+          ]
         );
 
         const row = await tx.get(BOOKING_WITH_EVENT_BY_ID_SQL, [inserted.id]);

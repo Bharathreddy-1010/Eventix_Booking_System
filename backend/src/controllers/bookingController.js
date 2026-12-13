@@ -6,6 +6,8 @@ export function createBookingController(bookingService) {
           userId: req.user.id,
           eventId: req.params.id,
           tickets: req.body?.tickets,
+          paymentMethod: req.body?.payment_method,
+          paymentLabel: req.body?.payment_label,
         });
         res.status(201).json({ booking });
       } catch (err) {

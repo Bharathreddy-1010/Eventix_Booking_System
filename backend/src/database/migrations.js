@@ -35,6 +35,9 @@ const SQLITE_SCHEMA = `
     booking_date TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
     cancelled_at TEXT,
+    payment_method TEXT NOT NULL DEFAULT 'direct',
+    payment_label TEXT NOT NULL DEFAULT '',
+    payment_reference TEXT NOT NULL DEFAULT '',
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE RESTRICT
   );
@@ -96,8 +99,15 @@ const POSTGRES_SCHEMA = `
     total_price_cents INTEGER NOT NULL CHECK (total_price_cents >= 0),
     booking_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
-    cancelled_at TIMESTAMPTZ
+    cancelled_at TIMESTAMPTZ,
+    payment_method TEXT NOT NULL DEFAULT 'direct',
+    payment_label TEXT NOT NULL DEFAULT '',
+    payment_reference TEXT NOT NULL DEFAULT ''
   );
+
+  ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'direct';
+  ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_label TEXT NOT NULL DEFAULT '';
+  ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_reference TEXT NOT NULL DEFAULT '';
 
   CREATE TABLE IF NOT EXISTS uploaded_images (
     id TEXT PRIMARY KEY,
@@ -122,12 +132,32 @@ export async function runMigrations(db) {
     return db.exec(POSTGRES_SCHEMA);
   }
   await db.exec(SQLITE_SCHEMA);
-  const columns = await db.all('PRAGMA table_info(events)');
-  const hasCreatedBy = columns.some((col) => col.name === 'created_by');
-  if (!hasCreatedBy) {
-    await db.exec(
-      'ALTER TABLE events ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE SET NULL'
-    );
-  }
+  await ensureSqliteColumn(
+    db,
+    'events',
+    'created_by',
+    'created_by INTEGER REFERENCES users(id) ON DELETE SET NULL'
+  );
   await db.exec('CREATE INDEX IF NOT EXISTS idx_events_created_by ON events(created_by)');
+
+  await ensureSqliteColumn(
+    db,
+    'bookings',
+    'payment_method',
+    "payment_method TEXT NOT NULL DEFAULT 'direct'"
+  );
+  await ensureSqliteColumn(db, 'bookings', 'payment_label', "payment_label TEXT NOT NULL DEFAULT ''");
+  await ensureSqliteColumn(
+    db,
+    'bookings',
+    'payment_reference',
+    "payment_reference TEXT NOT NULL DEFAULT ''"
+  );
+}
+
+async function ensureSqliteColumn(db, tableName, columnName, columnDefSql) {
+  const columns = await db.all(`PRAGMA table_info(${tableName})`);
+  if (!columns.some((col) => col.name === columnName)) {
+    await db.exec(`ALTER TABLE ${tableName} ADD COLUMN ${columnDefSql}`);
+  }
 }

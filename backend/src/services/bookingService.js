@@ -1,4 +1,7 @@
+import crypto from 'node:crypto';
 import { BadRequestError } from '../utils/errors.js';
+
+const ALLOWED_PAYMENT_METHODS = new Set(['upi', 'netbanking', 'card', 'wallet', 'direct']);
 
 /** Parse and validate a strictly positive safe integer parameter from request input. */
 function parsePositiveInt(value, fieldName) {
@@ -15,17 +18,55 @@ function parsePositiveInt(value, fieldName) {
   return num;
 }
 
+/** Validate payment rail and generate a server-side transaction reference ID. */
+function parsePaymentDetails(rawMethod, rawLabel) {
+  let paymentMethod = 'direct';
+  if (rawMethod !== undefined && rawMethod !== null) {
+    if (typeof rawMethod !== 'string' || !rawMethod.trim()) {
+      throw new BadRequestError('Unsupported payment method');
+    }
+    const normalized = rawMethod.trim().toLowerCase();
+    if (!ALLOWED_PAYMENT_METHODS.has(normalized)) {
+      throw new BadRequestError('Unsupported payment method. Use upi, netbanking, card, or wallet.');
+    }
+    paymentMethod = normalized;
+  }
+
+  let paymentLabel = paymentMethod === 'direct' ? 'Instant Box Office' : paymentMethod.toUpperCase();
+  if (typeof rawLabel === 'string' && rawLabel.trim()) {
+    paymentLabel = rawLabel.trim().slice(0, 80);
+  }
+
+  const token = crypto.randomBytes(4).toString('hex').toUpperCase();
+  const paymentReference = `PAY-${paymentMethod.toUpperCase()}-${token}`;
+
+  return { paymentMethod, paymentLabel, paymentReference };
+}
+
 export function createBookingService({ bookingRepository }) {
   return {
-    bookTickets({ userId, eventId: rawEventId, tickets: rawTickets }) {
+    bookTickets({
+      userId,
+      eventId: rawEventId,
+      tickets: rawTickets,
+      paymentMethod: rawPaymentMethod,
+      paymentLabel: rawPaymentLabel,
+    }) {
       const eventId = parsePositiveInt(rawEventId, 'event_id');
       const tickets = parsePositiveInt(rawTickets, 'tickets');
+      const { paymentMethod, paymentLabel, paymentReference } = parsePaymentDetails(
+        rawPaymentMethod,
+        rawPaymentLabel
+      );
 
       return bookingRepository.bookTicketsAtomic({
         userId,
         eventId,
         tickets,
         nowIso: new Date().toISOString(),
+        paymentMethod,
+        paymentLabel,
+        paymentReference,
       });
     },
 
